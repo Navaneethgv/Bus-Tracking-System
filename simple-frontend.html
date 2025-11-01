@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gov Bus Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .bus-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+        .bus-card:hover {
+            transform: translateY(-5px);
+        }
+        .bus-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .bus-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .status-in-service { background: #d4edda; color: #155724; }
+        .status-delayed { background: #fff3cd; color: #856404; }
+        .status-on-time { background: #d1ecf1; color: #0c5460; }
+        .coordinates {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        #voiceBtn {
+            background: #28a745;
+        }
+        #voiceBtn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚌 Government Bus Tracking System</h1>
+        <p>Real-time bus location and status monitoring</p>
+    </div>
+
+    <div class="controls">
+        <button onclick="loadBuses()">🔄 Refresh Buses</button>
+        <button id="voiceBtn" onclick="startVoiceSearch()">🎤 Voice Search</button>
+        <button onclick="showTicketDemo()">🎫 E-Ticket Demo</button>
+    </div>
+
+    <div id="content">
+        <div class="loading">Loading bus data...</div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8081';
+        
+        async function loadBuses() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">Loading bus data...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/buses`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const buses = await response.json();
+                displayBuses(buses);
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="error">
+                        <strong>Error loading bus data:</strong> ${error.message}<br>
+                        <small>Make sure the backend is running on ${API_BASE}</small>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayBuses(buses) {
+            const content = document.getElementById('content');
+            if (buses.length === 0) {
+                content.innerHTML = '<div class="loading">No buses found</div>';
+                return;
+            }
+            
+            const busGrid = buses.map(bus => `
+                <div class="bus-card">
+                    <div class="bus-id">🚌 ${bus.id}</div>
+                    <div class="bus-status status-${bus.status.toLowerCase().replace(' ', '-')}">
+                        ${bus.status}
+                    </div>
+                    <div class="coordinates">
+                        📍 Lat: ${bus.latitude.toFixed(4)}, Lng: ${bus.longitude.toFixed(4)}
+                    </div>
+                </div>
+            `).join('');
+            
+            content.innerHTML = `<div class="bus-grid">${busGrid}</div>`;
+        }
+        
+        function startVoiceSearch() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice recognition not supported in this browser. Try Chrome or Edge.');
+                return;
+            }
+            
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                alert(`You said: "${transcript}"\n\nVoice search feature coming soon!`);
+            };
+            recognition.onerror = function(event) {
+                alert('Voice recognition error: ' + event.error);
+            };
+            recognition.start();
+        }
+        
+        function showTicketDemo() {
+            alert('🎫 E-Ticket Feature\n\nComing soon:\n• Select route and destination\n• Choose seats\n• Generate QR code ticket\n• Mobile-friendly display');
+        }
+        
+        // Load buses on page load
+        window.onload = loadBuses;
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadBuses, 30000);
+    </script>
+</body>
+</html>

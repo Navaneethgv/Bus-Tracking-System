@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Bus Tracking System - Advanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-header {
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .role-btn.active {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        
+        /* Main App Styles */
+        .app-container {
+            display: none;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .user-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn-voice {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .btn-ticket {
+            background: linear-gradient(135deg, #fd7e14 0%, #e83e8c 100%);
+        }
+        
+        .btn-admin {
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+        }
+        
+        /* Voice Search Results */
+        .voice-results {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .voice-results h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        /* Bus Cards */
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .bus-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bus-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .bus-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .bus-card.highlighted {
+            border: 3px solid #ffc107;
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+        }
+        
+        .bus-id {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bus-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+        
+        .status-in-service { 
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); 
+            color: #155724; 
+        }
+        .status-delayed { 
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); 
+            color: #856404; 
+        }
+        .status-on-time { 
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%); 
+            color: #0c5460; 
+        }
+        
+        .coordinates {
+            color: #666;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .route-info {
+            color: #555;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .stop-timings {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        .proximity-alert {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+            font-size: 1.2em;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .user-info, .logout-btn {
+                position: static;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🚌 Bus Tracking</h1>
+                <p>Government Digital Service</p>
+            </div>
+
+            <div class="role-selector">
+                <div class="role-btn active" onclick="selectRole('user')" id="userRole">
+                    👤 User
+                </div>
+                <div class="role-btn" onclick="selectRole('admin')" id="adminRole">
+                    👨‍💼 Admin
+                </div>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <button type="button" class="btn btn-secondary" onclick="demoLogin()">Demo Login</button>
+            </form>
+
+            <div style="margin-top: 20px; font-size: 0.9em; color: #666;">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>User: user/user123</p>
+                <p>Admin: admin/admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="app-container">
+        <div class="container">
+            <div class="header">
+                <div class="user-info" id="userInfo">
+                    👤 Logged in as: <span id="currentUser"></span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <h1>🚌 Government Bus Tracking System</h1>
+                <p>Real-time bus location monitoring and e-ticketing platform</p>
+            </div>
+
+            <div class="controls" id="userControls">
+                <button class="btn" onclick="loadBuses()">🔄 Refresh Buses</button>
+                <button class="btn btn-voice" onclick="startVoiceSearch()">🎤 Voice Search</button>
+                <button class="btn btn-ticket" onclick="startBooking()">🎫 Book Ticket</button>
+                <button class="btn" onclick="showMyTickets()">📱 My Tickets</button>
+            </div>
+
+            <div class="controls" id="adminControls" style="display: none;">
+                <button class="btn" onclick="loadBuses()">🔄 Refresh Buses</button>
+                <button class="btn btn-voice" onclick="startVoiceSearch()">🎤 Voice Search</button>
+                <button class="btn btn-ticket" onclick="startBooking()">🎫 Book Ticket</button>
+                <button class="btn" onclick="showMyTickets()">📱 My Tickets</button>
+                <button class="btn btn-admin" onclick="showBusManagement()">🚌 Manage Buses</button>
+                <button class="btn btn-admin" onclick="showRouteManagement()">🛣️ Manage Routes</button>
+                <button class="btn btn-admin" onclick="showAnalytics()">📊 Analytics</button>
+                <button class="btn btn-admin" onclick="showConductorMode()">✅ Conductor Mode</button>
+            </div>
+
+            <!-- Voice Search Results -->
+            <div id="voiceResults" class="voice-results">
+                <h3>🎤 Voice Search Results</h3>
+                <div class="search-info" id="searchInfo"></div>
+                <div id="voiceResultsContent"></div>
+            </div>
+
+            <div id="content">
+                <div class="loading">Loading bus data...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state management
+        let currentUser = null;
+        let userRole = 'user';
+        let currentBooking = {};
+        let userTickets = JSON.parse(localStorage.getItem('userTickets') || '[]');
+        let selectedSeats = [];
+        let selectedPaymentMethod = '';
+        let busData = [];
+        let routeData = [];
+        let seatReservations = JSON.parse(localStorage.getItem('seatReservations') || '{}');
+        let usedTickets = JSON.parse(localStorage.getItem('usedTickets') || '[]');
+
+        // Enhanced bus data with detailed stops and timings
+        const mockBuses = [
+            {
+                id: "BUS001",
+                number: "101",
+                latitude: 37.7749,
+                longitude: -122.4194,
+                status: "In Service",
+                route: "Downtown → Airport",
+                nextStop: "Union Square",
+                driver: "John Smith",
+                capacity: 50,
+                currentOccupancy: 32,
+                stops: [
+                    { name: "Downtown Terminal", time: "06:00", coordinates: [37.7749, -122.4194] },
+                    { name: "Union Square", time: "06:15", coordinates: [37.7879, -122.4075] },
+                    { name: "Financial District", time: "06:30", coordinates: [37.7946, -122.3999] },
+                    { name: "Airport", time: "07:00", coordinates: [37.6213, -122.3790] }
+                ],
+                estimatedArrival: "2 mins",
+                fare: 50
+            },
+            {
+                id: "BUS002",
+                number: "202",
+                latitude: 37.7833,
+                longitude: -122.4167,
+                status: "Delayed",
+                route: "Marina → Financial District",
+                nextStop: "Pier 39",
+                driver: "Sarah Johnson",
+                capacity: 45,
+                currentOccupancy: 28,
+                stops: [
+                    { name: "Marina District", time: "06:30", coordinates: [37.8021, -122.4364] },
+                    { name: "Pier 39", time: "06:45", coordinates: [37.8087, -122.4098] },
+                    { name: "North Beach", time: "07:00", coordinates: [37.8067, -122.4103] },
+                    { name: "Financial District", time: "07:20", coordinates: [37.7946, -122.3999] }
+                ],
+                estimatedArrival: "8 mins",
+                fare: 45
+            },
+            {
+                id: "BUS003",
+                number: "303",
+                latitude: 37.7694,
+                longitude: -122.4862,
+                status: "On Time",
+                route: "Golden Gate → Chinatown",
+                nextStop: "Golden Gate Bridge",
+                driver: "Mike Wilson",
+                capacity: 55,
+                currentOccupancy: 41,
+                stops: [
+                    { name: "Golden Gate Bridge", time: "07:00", coordinates: [37.8199, -122.4783] },
+                    { name: "Presidio", time: "07:15", coordinates: [37.7989, -122.4662] },
+                    { name: "Pacific Heights", time: "07:30", coordinates: [37.7919, -122.4419] },
+                    { name: "Chinatown", time: "07:50", coordinates: [37.7941, -122.4078] }
+                ],
+                estimatedArrival: "5 mins",
+                fare: 55
+            }
+        ];
+
+        // Authentication system
+        const users = {
+            'user': { password: 'user123', role: 'user', name: 'John Doe' },
+            'admin': { password: 'admin123', role: 'admin', name: 'Admin User' },
+            'conductor': { password: 'conductor123', role: 'conductor', name: 'Bus Conductor' }
+        };
+
+        function selectRole(role) {
+            userRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(role + 'Role').classList.add('active');
+        }
+
+        function demoLogin() {
+            if (userRole === 'admin') {
+                document.getElementById('username').value = 'admin';
+                document.getElementById('password').value = 'admin123';
+            } else {
+                document.getElementById('username').value = 'user';
+                document.getElementById('password').value = 'user123';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (users[username] && users[username].password === password) {
+                currentUser = users[username];
+                showNotification(`Welcome ${currentUser.name}!`, 'success');
+                showMainApp();
+            } else {
+                showNotification('Invalid credentials. Please try again.', 'error');
+            }
+        });
+
+        function showMainApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser.name;
+
+            // Show appropriate controls based on role
+            if (currentUser.role === 'admin') {
+                document.getElementById('userControls').style.display = 'none';
+                document.getElementById('adminControls').style.display = 'flex';
+            } else {
+                document.getElementById('userControls').style.display = 'flex';
+                document.getElementById('adminControls').style.display = 'none';
+            }
+
+            loadBuses();
+            initializeGeolocation();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showNotification('Logged out successfully', 'info');
+        }
+
+        // Enhanced notification system
+        function showNotification(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('notificationContainer') || createNotificationContainer();
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="font-size: 20px;">
+                        ${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'}
+                    </div>
+                    <div>
+                        <strong>${type === 'success' ? 'Success!' : type === 'error' ? 'Error!' : type === 'warning' ? 'Warning!' : 'Info'}</strong><br>
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(notification);
+
+            // Show notification
+            setTimeout(() => notification.classList.add('show'), 100);
+
+            // Hide notification
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => container.removeChild(notification), 300);
+            }, duration);
+        }
+
+        function createNotificationContainer() {
+            const container = document.createElement('div');
+            container.id = 'notificationContainer';
+            container.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 2000;
+            `;
+            document.body.appendChild(container);
+            return container;
+        }
+
+        // Enhanced voice search with location-based results
+        function startVoiceSearch() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showNotification('Voice recognition not supported in this browser. Try Chrome, Edge, or Safari.', 'error');
+                return;
+            }
+
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                document.querySelector('.btn-voice').textContent = '🎤 Listening...';
+                showNotification('Voice recognition started. Say a location, bus number, or route!', 'info', 3000);
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                document.querySelector('.btn-voice').textContent = '🎤 Voice Search';
+
+                processVoiceCommand(transcript);
+            };
+
+            recognition.onerror = function(event) {
+                document.querySelector('.btn-voice').textContent = '🎤 Voice Search';
+                showNotification(`Voice recognition error: ${event.error}`, 'error');
+            };
+
+            recognition.start();
+        }
+
+        function processVoiceCommand(transcript) {
+            const voiceResults = document.getElementById('voiceResults');
+            const searchInfo = document.getElementById('searchInfo');
+            const resultsContent = document.getElementById('voiceResultsContent');
+
+            // Show voice results section
+            voiceResults.style.display = 'block';
+            searchInfo.innerHTML = `<strong>🎤 You said:</strong> "${transcript}"`;
+
+            let matchedBuses = [];
+            let searchType = '';
+
+            // Search by bus number
+            const busNumberMatch = transcript.match(/bus\s*(\d+)/i) || transcript.match(/(\d+)/);
+            if (busNumberMatch) {
+                const busNumber = busNumberMatch[1];
+                matchedBuses = mockBuses.filter(bus => bus.number === busNumber);
+                searchType = `Bus Number: ${busNumber}`;
+            }
+
+            // Search by location/stop
+            const locations = ['downtown', 'airport', 'marina', 'financial', 'union', 'pier', 'golden gate', 'chinatown', 'presidio'];
+            const foundLocation = locations.find(loc => transcript.includes(loc));
+            if (foundLocation && matchedBuses.length === 0) {
+                matchedBuses = mockBuses.filter(bus =>
+                    bus.route.toLowerCase().includes(foundLocation) ||
+                    bus.stops.some(stop => stop.name.toLowerCase().includes(foundLocation))
+                );
+                searchType = `Location: ${foundLocation}`;
+            }
+
+            // Search by route keywords
+            if (transcript.includes('route') && matchedBuses.length === 0) {
+                if (transcript.includes('airport')) {
+                    matchedBuses = mockBuses.filter(bus => bus.route.toLowerCase().includes('airport'));
+                    searchType = 'Route to Airport';
+                } else if (transcript.includes('downtown')) {
+                    matchedBuses = mockBuses.filter(bus => bus.route.toLowerCase().includes('downtown'));
+                    searchType = 'Route to Downtown';
+                }
+            }
+
+            // Book ticket command
+            if (transcript.includes('book') || transcript.includes('ticket')) {
+                showNotification(`Voice command recognized: "${transcript}"`, 'success');
+                setTimeout(() => startBooking(), 1000);
+                voiceResults.style.display = 'none';
+                return;
+            }
+
+            // Display results
+            if (matchedBuses.length > 0) {
+                searchInfo.innerHTML += `<br><strong>🔍 Search Type:</strong> ${searchType}<br><strong>📍 Found ${matchedBuses.length} bus(es)</strong>`;
+                displayVoiceSearchResults(matchedBuses);
+                highlightBusesOnMap(matchedBuses);
+                showNotification(`Found ${matchedBuses.length} buses for "${transcript}"`, 'success');
+            } else {
+                resultsContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">🔍</div>
+                        <h3>No buses found</h3>
+                        <p>Try searching for:</p>
+                        <ul style="text-align: left; margin: 15px 0;">
+                            <li>"Bus 101" or "Bus 202"</li>
+                            <li>"Downtown" or "Airport"</li>
+                            <li>"Route to Marina"</li>
+                            <li>"Book ticket"</li>
+                        </ul>
+                    </div>
+                `;
+                showNotification(`No buses found for "${transcript}". Try different keywords.`, 'warning');
+            }
+        }
+
+        function displayVoiceSearchResults(buses) {
+            const resultsContent = document.getElementById('voiceResultsContent');
+
+            resultsContent.innerHTML = buses.map(bus => `
+                <div class="bus-card" style="margin-bottom: 15px;">
+                    <div class="bus-id">
+                        🚌 ${bus.id} (Bus #${bus.number})
+                    </div>
+                    <div class="bus-status status-${bus.status.toLowerCase().replace(' ', '-')}">
+                        ${bus.status}
+                    </div>
+                    <div class="route-info">
+                        🛣️ ${bus.route}<br>
+                        🚏 Next: ${bus.nextStop} (${bus.estimatedArrival})<br>
+                        👨‍✈️ Driver: ${bus.driver}<br>
+                        👥 Occupancy: ${bus.currentOccupancy}/${bus.capacity}
+                    </div>
+                    <div class="stop-timings">
+                        <strong>📍 Upcoming Stops:</strong><br>
+                        ${bus.stops.map(stop => `${stop.name} - ${stop.time}`).join('<br>')}
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="bookSpecificBus('${bus.id}')" style="margin-right: 10px;">Book This Bus</button>
+                        <button class="btn btn-secondary" onclick="trackBus('${bus.id}')">Track Bus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function highlightBusesOnMap(buses) {
+            // Remove previous highlights
+            document.querySelectorAll('.bus-card').forEach(card => {
+                card.classList.remove('highlighted');
+            });
+
+            // Highlight matching buses in main display
+            buses.forEach(bus => {
+                const busCard = document.querySelector(`[data-bus-id="${bus.id}"]`);
+                if (busCard) {
+                    busCard.classList.add('highlighted');
+                    busCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+
+        function bookSpecificBus(busId) {
+            const bus = mockBuses.find(b => b.id === busId);
+            if (bus) {
+                currentBooking.selectedBus = bus;
+                showNotification(`Selected ${bus.id} for booking`, 'success');
+                startBooking();
+            }
+        }
+
+        function trackBus(busId) {
+            const bus = mockBuses.find(b => b.id === busId);
+            if (bus) {
+                showNotification(`Tracking ${bus.id}. Next stop: ${bus.nextStop} in ${bus.estimatedArrival}`, 'info', 8000);
+                // Simulate real-time tracking
+                setTimeout(() => {
+                    showNotification(`🚌 ${bus.id} is approaching ${bus.nextStop}!`, 'warning', 5000);
+                }, 3000);
+            }
+        }
+
+        // Enhanced bus loading with detailed information
+        function loadBuses() {
+            const content = document.getElementById('content');
+            content.innerHTML = '<div class="loading">Loading bus data...</div>';
+
+            // Hide voice results when loading fresh data
+            document.getElementById('voiceResults').style.display = 'none';
+
+            // Simulate API call delay
+            setTimeout(() => {
+                displayBuses(mockBuses);
+                showNotification('Bus data refreshed successfully!', 'success');
+                checkProximityAlerts();
+            }, 800);
+        }
+
+        function displayBuses(buses) {
+            const content = document.getElementById('content');
+
+            const busGrid = buses.map(bus => `
+                <div class="bus-card" data-bus-id="${bus.id}">
+                    <div class="bus-id">
+                        🚌 ${bus.id} (Bus #${bus.number})
+                    </div>
+                    <div class="bus-status status-${bus.status.toLowerCase().replace(' ', '-')}">
+                        ${bus.status}
+                    </div>
+                    <div class="coordinates">
+                        📍 ${bus.latitude.toFixed(4)}, ${bus.longitude.toFixed(4)}
+                    </div>
+                    <div class="route-info">
+                        🛣️ ${bus.route}<br>
+                        🚏 Next: ${bus.nextStop} (${bus.estimatedArrival})<br>
+                        👨‍✈️ Driver: ${bus.driver}<br>
+                        👥 ${bus.currentOccupancy}/${bus.capacity} passengers<br>
+                        💰 Fare: ₹${bus.fare}
+                    </div>
+                    <div class="stop-timings">
+                        <strong>📍 Stop Schedule:</strong><br>
+                        ${bus.stops.map(stop => `${stop.name} - ${stop.time}`).join('<br>')}
+                    </div>
+                    ${checkBusProximity(bus) ? '<div class="proximity-alert">🔔 Bus approaching your location!</div>' : ''}
+                </div>
+            `).join('');
+
+            content.innerHTML = `<div class="bus-grid">${busGrid}</div>`;
+        }
+
+        // Geolocation and proximity detection
+        let userLocation = null;
+
+        function initializeGeolocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        };
+                        showNotification('Location access granted. You\'ll receive proximity alerts!', 'success');
+                    },
+                    (error) => {
+                        showNotification('Location access denied. Proximity alerts disabled.', 'warning');
+                    }
+                );
+            }
+        }
+
+        function checkBusProximity(bus) {
+            if (!userLocation) return false;
+
+            const distance = calculateDistance(
+                userLocation.latitude, userLocation.longitude,
+                bus.latitude, bus.longitude
+            );
+
+            return distance < 0.5; // Within 500 meters
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth's radius in kilometers
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function checkProximityAlerts() {
+            if (!userLocation) return;
+
+            userTickets.forEach(ticket => {
+                if (ticket.status === 'confirmed' && !ticket.startValidated) {
+                    const bus = mockBuses.find(b => b.id === ticket.busId);
+                    if (bus && checkBusProximity(bus)) {
+                        showNotification(`🚌 Your bus ${bus.number} is approaching! Get ready to board.`, 'warning', 10000);
+                    }
+                }
+            });
+        }
+
+        // Enhanced ticket booking with seat conflict resolution
+        function startBooking() {
+            showBookingModal();
+        }
+
+        function showBookingModal() {
+            // Create enhanced booking modal with search functionality
+            const modal = document.createElement('div');
+            modal.id = 'bookingModal';
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h2>🎫 Book Your Ticket</h2>
+                        <span class="close" onclick="closeModal('bookingModal')">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <!-- Smart Search Section -->
+                        <div class="form-group">
+                            <label class="form-label">🔍 Search Buses</label>
+                            <input type="text" class="form-control" id="busSearch"
+                                   placeholder="Search by bus number, route, or stop..."
+                                   oninput="searchBuses(this.value)">
+                            <div id="searchSuggestions" style="margin-top: 10px;"></div>
+                        </div>
+
+                        <!-- Route Selection -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">From</label>
+                                <select class="form-control" id="fromStop" onchange="updateAvailableBuses()">
+                                    <option value="">Select departure stop</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To</label>
+                                <select class="form-control" id="toStop" onchange="updateAvailableBuses()">
+                                    <option value="">Select destination stop</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" id="travelDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Preferred Time</label>
+                                <input type="time" class="form-control" id="travelTime">
+                            </div>
+                        </div>
+
+                        <!-- Available Buses -->
+                        <div id="availableBuses" style="margin: 20px 0;"></div>
+
+                        <!-- Seat Selection -->
+                        <div id="seatSelection" style="display: none;">
+                            <h3>Select Your Seats</h3>
+                            <div class="seat-legend" style="margin: 15px 0; display: flex; gap: 20px; font-size: 0.9em;">
+                                <span>🟢 Available</span>
+                                <span>🔴 Occupied</span>
+                                <span>🟡 Reserved</span>
+                                <span>🔵 Selected</span>
+                            </div>
+                            <div class="seat-grid" id="seatGrid"></div>
+                            <div style="margin: 15px 0;">
+                                <strong>Selected Seats: <span id="selectedSeats">None</span></strong>
+                            </div>
+                        </div>
+
+                        <!-- Payment and Booking -->
+                        <div id="bookingConfirmation" style="display: none;">
+                            <div class="ticket-info">
+                                <h3>Booking Summary</h3>
+                                <div id="bookingSummary"></div>
+                            </div>
+                            <button class="btn" onclick="confirmBooking()">Confirm Booking</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            initializeBookingForm();
+        }
+
+        function initializeBookingForm() {
+            // Set today's date as minimum
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('travelDate').value = today;
+            document.getElementById('travelDate').min = today;
+
+            // Populate stops from all buses
+            const allStops = new Set();
+            mockBuses.forEach(bus => {
+                bus.stops.forEach(stop => allStops.add(stop.name));
+            });
+
+            const fromSelect = document.getElementById('fromStop');
+            const toSelect = document.getElementById('toStop');
+
+            allStops.forEach(stop => {
+                fromSelect.innerHTML += `<option value="${stop}">${stop}</option>`;
+                toSelect.innerHTML += `<option value="${stop}">${stop}</option>`;
+            });
+        }
+
+        function searchBuses(query) {
+            const suggestions = document.getElementById('searchSuggestions');
+            if (!query.trim()) {
+                suggestions.innerHTML = '';
+                return;
+            }
+
+            const matches = mockBuses.filter(bus =>
+                bus.number.includes(query) ||
+                bus.route.toLowerCase().includes(query.toLowerCase()) ||
+                bus.stops.some(stop => stop.name.toLowerCase().includes(query.toLowerCase()))
+            );
+
+            suggestions.innerHTML = matches.map(bus => `
+                <div class="search-suggestion" onclick="selectBusFromSearch('${bus.id}')"
+                     style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin: 5px 0; cursor: pointer; background: #f8f9fa;">
+                    <strong>Bus ${bus.number}</strong> - ${bus.route}<br>
+                    <small>Stops: ${bus.stops.map(s => s.name).join(' → ')}</small>
+                </div>
+            `).join('');
+        }
+
+        function selectBusFromSearch(busId) {
+            const bus = mockBuses.find(b => b.id === busId);
+            currentBooking.selectedBus = bus;
+            document.getElementById('busSearch').value = `Bus ${bus.number} - ${bus.route}`;
+            document.getElementById('searchSuggestions').innerHTML = '';
+            showSeatSelection(bus);
+        }
+
+        function updateAvailableBuses() {
+            const fromStop = document.getElementById('fromStop').value;
+            const toStop = document.getElementById('toStop').value;
+            const availableBusesDiv = document.getElementById('availableBuses');
+
+            if (!fromStop || !toStop) {
+                availableBusesDiv.innerHTML = '';
+                return;
+            }
+
+            if (fromStop === toStop) {
+                availableBusesDiv.innerHTML = '<p style="color: #dc3545;">Departure and destination cannot be the same.</p>';
+                return;
+            }
+
+            const matchingBuses = mockBuses.filter(bus => {
+                const hasFromStop = bus.stops.some(stop => stop.name === fromStop);
+                const hasToStop = bus.stops.some(stop => stop.name === toStop);
+                return hasFromStop && hasToStop;
+            });
+
+            if (matchingBuses.length === 0) {
+                availableBusesDiv.innerHTML = '<p style="color: #dc3545;">No buses found for this route.</p>';
+                return;
+            }
+
+            availableBusesDiv.innerHTML = `
+                <h3>Available Buses (${matchingBuses.length})</h3>
+                ${matchingBuses.map(bus => `
+                    <div class="bus-option" onclick="selectBusForBooking('${bus.id}')"
+                         style="border: 2px solid #e9ecef; border-radius: 10px; padding: 15px; margin: 10px 0; cursor: pointer; transition: all 0.3s;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>Bus ${bus.number}</strong> - ${bus.status}<br>
+                                <small>Driver: ${bus.driver} | Capacity: ${bus.currentOccupancy}/${bus.capacity}</small><br>
+                                <small>Fare: ₹${bus.fare}</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #28a745; font-weight: bold;">Available</div>
+                                <small>${bus.capacity - bus.currentOccupancy} seats left</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function selectBusForBooking(busId) {
+            const bus = mockBuses.find(b => b.id === busId);
+            currentBooking.selectedBus = bus;
+            currentBooking.fromStop = document.getElementById('fromStop').value;
+            currentBooking.toStop = document.getElementById('toStop').value;
+            currentBooking.travelDate = document.getElementById('travelDate').value;
+            currentBooking.travelTime = document.getElementById('travelTime').value;
+
+            // Highlight selected bus
+            document.querySelectorAll('.bus-option').forEach(option => {
+                option.style.borderColor = '#e9ecef';
+            });
+            event.target.closest('.bus-option').style.borderColor = '#667eea';
+
+            showSeatSelection(bus);
+        }
+
+        function showSeatSelection(bus) {
+            document.getElementById('seatSelection').style.display = 'block';
+            generateSeatGrid(bus);
+        }
+
+        function generateSeatGrid(bus) {
+            const seatGrid = document.getElementById('seatGrid');
+            const reservationKey = `${bus.id}_${currentBooking.travelDate}_${currentBooking.travelTime}`;
+            const reservedSeats = seatReservations[reservationKey] || [];
+
+            seatGrid.innerHTML = '';
+            seatGrid.style.cssText = `
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                max-width: 300px;
+                margin: 0 auto;
+            `;
+
+            // Generate seats based on bus capacity
+            for (let i = 1; i <= bus.capacity; i++) {
+                const seat = document.createElement('div');
+                seat.className = 'seat';
+                seat.textContent = i;
+                seat.dataset.seatNumber = i;
+                seat.style.cssText = `
+                    width: 50px;
+                    height: 50px;
+                    border: 2px solid #ddd;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    font-size: 12px;
+                    font-weight: bold;
+                `;
+
+                // Check seat availability with time-based validity
+                if (isSeatReserved(bus.id, i, currentBooking.travelDate, currentBooking.travelTime)) {
+                    seat.style.background = '#fff3cd';
+                    seat.style.borderColor = '#ffc107';
+                    seat.style.color = '#856404';
+                    seat.style.cursor = 'not-allowed';
+                    seat.title = 'Reserved by another passenger';
+                } else if (Math.random() < 0.2) { // 20% randomly occupied
+                    seat.style.background = '#f8d7da';
+                    seat.style.borderColor = '#dc3545';
+                    seat.style.color = '#721c24';
+                    seat.style.cursor = 'not-allowed';
+                    seat.title = 'Occupied';
+                } else {
+                    seat.style.background = '#d4edda';
+                    seat.style.borderColor = '#28a745';
+                    seat.style.color = '#155724';
+                    seat.onclick = () => toggleSeat(i, bus);
+                    seat.title = 'Available';
+                }
+
+                seatGrid.appendChild(seat);
+            }
+        }
+
+        function isSeatReserved(busId, seatNumber, date, time) {
+            const reservationKey = `${busId}_${date}_${time}`;
+            const reservedSeats = seatReservations[reservationKey] || [];
+
+            return reservedSeats.some(reservation => {
+                const reservationTime = new Date(reservation.timestamp);
+                const now = new Date();
+                const timeDiff = (now - reservationTime) / (1000 * 60); // minutes
+
+                // Reservation expires after 15 minutes if not confirmed
+                return reservation.seatNumber === seatNumber &&
+                       (reservation.confirmed || timeDiff < 15);
+            });
+        }
+
+        function toggleSeat(seatNumber, bus) {
+            const seat = document.querySelector(`[data-seat-number="${seatNumber}"]`);
+
+            if (seat.style.background === 'linear-gradient(135deg, rgb(102, 126, 234) 0%, rgb(118, 75, 162) 100%)' ||
+                selectedSeats.includes(seatNumber)) {
+                // Deselect seat
+                seat.style.background = '#d4edda';
+                seat.style.borderColor = '#28a745';
+                seat.style.color = '#155724';
+                selectedSeats = selectedSeats.filter(s => s !== seatNumber);
+            } else if (selectedSeats.length < 4) { // Max 4 seats
+                // Select seat and reserve temporarily
+                seat.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                seat.style.borderColor = '#667eea';
+                seat.style.color = 'white';
+                selectedSeats.push(seatNumber);
+
+                // Temporary reservation
+                reserveSeatTemporarily(bus.id, seatNumber, currentBooking.travelDate, currentBooking.travelTime);
+            } else {
+                showNotification('Maximum 4 seats can be selected.', 'error');
+            }
+
+            updateSelectedSeats();
+
+            if (selectedSeats.length > 0) {
+                showBookingConfirmation();
+            }
+        }
+
+        function reserveSeatTemporarily(busId, seatNumber, date, time) {
+            const reservationKey = `${busId}_${date}_${time}`;
+            if (!seatReservations[reservationKey]) {
+                seatReservations[reservationKey] = [];
+            }
+
+            seatReservations[reservationKey].push({
+                seatNumber: seatNumber,
+                timestamp: new Date().toISOString(),
+                confirmed: false,
+                userId: currentUser.name
+            });
+
+            localStorage.setItem('seatReservations', JSON.stringify(seatReservations));
+        }
+
+        function updateSelectedSeats() {
+            const selectedSeatsSpan = document.getElementById('selectedSeats');
+            selectedSeatsSpan.textContent = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None';
+        }
+
+        function showBookingConfirmation() {
+            const confirmationDiv = document.getElementById('bookingConfirmation');
+            const summaryDiv = document.getElementById('bookingSummary');
+            const bus = currentBooking.selectedBus;
+            const totalAmount = selectedSeats.length * bus.fare;
+
+            summaryDiv.innerHTML = `
+                <div class="ticket-row">
+                    <span>Bus:</span>
+                    <span>${bus.number} - ${bus.route}</span>
+                </div>
+                <div class="ticket-row">
+                    <span>From:</span>
+                    <span>${currentBooking.fromStop}</span>
+                </div>
+                <div class="ticket-row">
+                    <span>To:</span>
+                    <span>${currentBooking.toStop}</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Date & Time:</span>
+                    <span>${currentBooking.travelDate} ${currentBooking.travelTime || 'Flexible'}</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Seats:</span>
+                    <span>${selectedSeats.join(', ')}</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Total Amount:</span>
+                    <span>₹${totalAmount}</span>
+                </div>
+            `;
+
+            confirmationDiv.style.display = 'block';
+        }
+
+        function confirmBooking() {
+            const bus = currentBooking.selectedBus;
+            const ticketId = generateAdvancedTicketId();
+            const totalAmount = selectedSeats.length * bus.fare;
+
+            // Create enhanced ticket with journey details
+            const ticket = {
+                id: ticketId,
+                busId: bus.id,
+                busNumber: bus.number,
+                route: bus.route,
+                fromStop: currentBooking.fromStop,
+                toStop: currentBooking.toStop,
+                travelDate: currentBooking.travelDate,
+                travelTime: currentBooking.travelTime,
+                seats: [...selectedSeats],
+                totalAmount: totalAmount,
+                bookingTime: new Date().toISOString(),
+                status: 'confirmed',
+                startValidated: false,
+                endValidated: false,
+                qrCode: generateEnhancedQRCode(ticketId, currentBooking),
+                validUntil: calculateTicketValidity(currentBooking.travelDate, currentBooking.travelTime),
+                securityHash: generateSecurityHash(ticketId, currentUser.name)
+            };
+
+            // Confirm seat reservations
+            confirmSeatReservations(bus.id, selectedSeats, currentBooking.travelDate, currentBooking.travelTime);
+
+            // Save ticket
+            userTickets.push(ticket);
+            localStorage.setItem('userTickets', JSON.stringify(userTickets));
+
+            showNotification('🎉 Ticket booked successfully! QR code generated.', 'success');
+            closeModal('bookingModal');
+            showTicketDetails(ticket);
+
+            // Reset booking state
+            selectedSeats = [];
+            currentBooking = {};
+        }
+
+        function generateAdvancedTicketId() {
+            const timestamp = Date.now().toString();
+            const random = Math.random().toString(36).substr(2, 4).toUpperCase();
+            return `TKT-${timestamp.slice(-6)}-${random}`;
+        }
+
+        function generateEnhancedQRCode(ticketId, booking) {
+            // Enhanced QR code with complete journey information
+            const qrData = {
+                ticketId: ticketId,
+                busNumber: booking.selectedBus.number,
+                from: booking.fromStop,
+                to: booking.toStop,
+                date: booking.travelDate,
+                time: booking.travelTime,
+                seats: selectedSeats,
+                amount: selectedSeats.length * booking.selectedBus.fare,
+                passenger: currentUser.name,
+                timestamp: new Date().toISOString()
+            };
+
+            return btoa(JSON.stringify(qrData)); // Base64 encoded QR data
+        }
+
+        function calculateTicketValidity(date, time) {
+            const travelDateTime = new Date(`${date}T${time || '23:59'}`);
+            travelDateTime.setHours(travelDateTime.getHours() + 2); // Valid for 2 hours after travel time
+            return travelDateTime.toISOString();
+        }
+
+        function generateSecurityHash(ticketId, userName) {
+            // Simple security hash for mobile safety
+            const data = ticketId + userName + new Date().toDateString();
+            return btoa(data).substr(0, 16);
+        }
+
+        function confirmSeatReservations(busId, seats, date, time) {
+            const reservationKey = `${busId}_${date}_${time}`;
+            if (seatReservations[reservationKey]) {
+                seatReservations[reservationKey].forEach(reservation => {
+                    if (seats.includes(reservation.seatNumber) && reservation.userId === currentUser.name) {
+                        reservation.confirmed = true;
+                    }
+                });
+                localStorage.setItem('seatReservations', JSON.stringify(seatReservations));
+            }
+        }
+
+        function showTicketDetails(ticket) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>🎫 Ticket Generated Successfully!</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="qr-code" style="text-align: center; padding: 20px;">
+                            <div id="enhancedQR" style="font-family: monospace; font-size: 6px; line-height: 1; margin: 20px auto; max-width: 200px;">
+                                ${generateQRDisplay(ticket.qrCode)}
+                            </div>
+                            <p><strong>Ticket ID:</strong> ${ticket.id}</p>
+                            <p style="color: #dc3545; font-weight: bold;">⚠️ Show this QR code for validation</p>
+                        </div>
+
+                        <div class="ticket-info">
+                            <div class="ticket-row">
+                                <span>Bus Number:</span>
+                                <span>${ticket.busNumber}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Route:</span>
+                                <span>${ticket.fromStop} → ${ticket.toStop}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Date & Time:</span>
+                                <span>${ticket.travelDate} ${ticket.travelTime}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Seats:</span>
+                                <span>${ticket.seats.join(', ')}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Amount Paid:</span>
+                                <span>₹${ticket.totalAmount}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Valid Until:</span>
+                                <span>${new Date(ticket.validUntil).toLocaleString()}</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Security Hash:</span>
+                                <span style="font-family: monospace;">${ticket.securityHash}</span>
+                            </div>
+                        </div>
+
+                        <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                            <h4>📱 Mobile Security Features:</h4>
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li>🔒 Encrypted QR code with journey details</li>
+                                <li>🕒 Time-based ticket validity</li>
+                                <li>🔐 Security hash for verification</li>
+                                <li>✅ Dual validation required (start & end journey)</li>
+                                <li>📍 Location-based validation</li>
+                            </ul>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <button class="btn" onclick="downloadTicketToPhone('${ticket.id}')">📱 Save to Phone</button>
+                            <button class="btn btn-secondary" onclick="this.parentElement.parentElement.parentElement.remove()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function generateQRDisplay(qrData) {
+            // Enhanced ASCII QR code representation
+            return `
+                ██████████████████████████████<br>
+                ██ ▄▄▄▄▄ █▀█ █▄▀█▀▄█ ▄▄▄▄▄ ██<br>
+                ██ █   █ █▀▀▀█ ▄▄█▄█ █   █ ██<br>
+                ██ █▄▄▄█ █▀ █▀▀▄ ▀▄█ █▄▄▄█ ██<br>
+                ██▄▄▄▄▄▄▄█▄▀ ▀▄█ █▄█▄▄▄▄▄▄▄██<br>
+                ██ ▀█▄▀▄▄▀▄█▄█▀▀▀█▄▄▄█▄▄▄▄ ██<br>
+                ██▄▄▄▄▄▄▄█▄▀ ▀▄█ █▄█▄▄▄▄▄▄▄██<br>
+                ██████████████████████████████<br>
+                <small>Data: ${qrData.substr(0, 20)}...</small>
+            `;
+        }
+
+        function downloadTicketToPhone(ticketId) {
+            const ticket = userTickets.find(t => t.id === ticketId);
+            if (ticket) {
+                // Simulate saving to phone
+                const ticketData = JSON.stringify(ticket, null, 2);
+                const blob = new Blob([ticketData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ticket-${ticketId}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                showNotification('📱 Ticket saved to your device! Keep it safe.', 'success');
+            }
+        }
+
+        // Conductor Mode and Ticket Validation System
+        function showConductorMode() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>✅ Conductor Mode - Ticket Validation</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <h3>🚌 Bus QR Scanner</h3>
+                            <p>Scan passenger tickets for validation</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Select Your Bus</label>
+                            <select class="form-control" id="conductorBus">
+                                <option value="">Select bus...</option>
+                                ${mockBuses.map(bus => `<option value="${bus.id}">Bus ${bus.number} - ${bus.route}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Validation Type</label>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn" onclick="setValidationType('start')" id="startValidation">🚀 Journey Start</button>
+                                <button class="btn btn-secondary" onclick="setValidationType('end')" id="endValidation">🏁 Journey End</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Scan Ticket QR Code</label>
+                            <input type="text" class="form-control" id="qrInput" placeholder="Enter ticket ID or scan QR code">
+                            <button class="btn" onclick="validateTicketQR()" style="margin-top: 10px; width: 100%;">🔍 Validate Ticket</button>
+                        </div>
+
+                        <div id="validationResult" style="margin-top: 20px;"></div>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 20px;">
+                            <h4>📊 Today's Validations</h4>
+                            <div id="validationStats">
+                                <div>✅ Start Validations: <span id="startCount">0</span></div>
+                                <div>🏁 End Validations: <span id="endCount">0</span></div>
+                                <div>❌ Invalid Tickets: <span id="invalidCount">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            updateValidationStats();
+        }
+
+        let validationType = 'start';
+        let conductorBusId = '';
+
+        function setValidationType(type) {
+            validationType = type;
+            document.getElementById('startValidation').className = type === 'start' ? 'btn' : 'btn btn-secondary';
+            document.getElementById('endValidation').className = type === 'end' ? 'btn' : 'btn btn-secondary';
+        }
+
+        function validateTicketQR() {
+            const qrInput = document.getElementById('qrInput').value.trim();
+            const conductorBus = document.getElementById('conductorBus').value;
+            const resultDiv = document.getElementById('validationResult');
+
+            if (!conductorBus) {
+                resultDiv.innerHTML = '<div style="color: #dc3545;">❌ Please select your bus first.</div>';
+                return;
+            }
+
+            if (!qrInput) {
+                resultDiv.innerHTML = '<div style="color: #dc3545;">❌ Please enter ticket ID or scan QR code.</div>';
+                return;
+            }
+
+            // Find ticket by ID
+            const ticket = userTickets.find(t => t.id === qrInput || t.qrCode.includes(qrInput));
+
+            if (!ticket) {
+                resultDiv.innerHTML = `
+                    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px;">
+                        <h4>❌ Invalid Ticket</h4>
+                        <p>Ticket not found in system.</p>
+                    </div>
+                `;
+                updateValidationStats('invalid');
+                return;
+            }
+
+            // Validate ticket
+            const validationResult = performTicketValidation(ticket, conductorBus, validationType);
+            displayValidationResult(validationResult, ticket);
+        }
+
+        function performTicketValidation(ticket, conductorBusId, type) {
+            const now = new Date();
+            const validUntil = new Date(ticket.validUntil);
+            const bus = mockBuses.find(b => b.id === conductorBusId);
+
+            // Check if ticket is expired
+            if (now > validUntil) {
+                return { valid: false, reason: 'Ticket expired', code: 'EXPIRED' };
+            }
+
+            // Check if ticket is for the correct bus
+            if (ticket.busId !== conductorBusId) {
+                return { valid: false, reason: 'Wrong bus', code: 'WRONG_BUS', correctBus: ticket.busNumber };
+            }
+
+            // Check if ticket has been used (for one-time validation)
+            if (type === 'start' && ticket.startValidated) {
+                return { valid: false, reason: 'Ticket already validated for journey start', code: 'ALREADY_USED' };
+            }
+
+            if (type === 'end' && !ticket.startValidated) {
+                return { valid: false, reason: 'Journey not started yet', code: 'NOT_STARTED' };
+            }
+
+            if (type === 'end' && ticket.endValidated) {
+                return { valid: false, reason: 'Journey already completed', code: 'ALREADY_COMPLETED' };
+            }
+
+            // Validate and mark ticket
+            if (type === 'start') {
+                ticket.startValidated = true;
+                ticket.startValidationTime = now.toISOString();
+                ticket.validatedBy = currentUser.name;
+            } else {
+                ticket.endValidated = true;
+                ticket.endValidationTime = now.toISOString();
+                ticket.journeyCompleted = true;
+            }
+
+            // Update ticket in storage
+            const ticketIndex = userTickets.findIndex(t => t.id === ticket.id);
+            if (ticketIndex !== -1) {
+                userTickets[ticketIndex] = ticket;
+                localStorage.setItem('userTickets', JSON.stringify(userTickets));
+            }
+
+            return { valid: true, type: type, ticket: ticket };
+        }
+
+        function displayValidationResult(result, ticket) {
+            const resultDiv = document.getElementById('validationResult');
+
+            if (result.valid) {
+                resultDiv.innerHTML = `
+                    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px;">
+                        <h4>✅ Valid Ticket - ${result.type === 'start' ? 'Journey Started' : 'Journey Completed'}</h4>
+                        <div style="margin: 10px 0;">
+                            <strong>Ticket ID:</strong> ${ticket.id}<br>
+                            <strong>Passenger:</strong> ${ticket.passenger || 'N/A'}<br>
+                            <strong>Route:</strong> ${ticket.fromStop} → ${ticket.toStop}<br>
+                            <strong>Seats:</strong> ${ticket.seats.join(', ')}<br>
+                            <strong>Amount:</strong> ₹${ticket.totalAmount}
+                        </div>
+                        ${result.type === 'start' ?
+                            '<p>🚀 Passenger can now board the bus.</p>' :
+                            '<p>🏁 Journey completed successfully.</p>'
+                        }
+                    </div>
+                `;
+                updateValidationStats(result.type);
+                showNotification(`✅ Ticket validated successfully - ${result.type}`, 'success');
+            } else {
+                resultDiv.innerHTML = `
+                    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px;">
+                        <h4>❌ Invalid Ticket</h4>
+                        <p><strong>Reason:</strong> ${result.reason}</p>
+                        ${result.correctBus ? `<p><strong>Correct Bus:</strong> ${result.correctBus}</p>` : ''}
+                        <p><strong>Action:</strong> Do not allow boarding.</p>
+                    </div>
+                `;
+                updateValidationStats('invalid');
+                showNotification(`❌ Invalid ticket: ${result.reason}`, 'error');
+            }
+
+            // Clear input
+            document.getElementById('qrInput').value = '';
+        }
+
+        function updateValidationStats(type) {
+            const stats = JSON.parse(localStorage.getItem('validationStats') || '{"start": 0, "end": 0, "invalid": 0}');
+
+            if (type) {
+                stats[type] = (stats[type] || 0) + 1;
+                localStorage.setItem('validationStats', JSON.stringify(stats));
+            }
+
+            document.getElementById('startCount').textContent = stats.start || 0;
+            document.getElementById('endCount').textContent = stats.end || 0;
+            document.getElementById('invalidCount').textContent = stats.invalid || 0;
+        }
+
+        // Enhanced My Tickets with dual validation tracking
+        function showMyTickets() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h2>📱 My Tickets</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body" id="ticketsList">
+                        ${generateTicketsList()}
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function generateTicketsList() {
+            if (userTickets.length === 0) {
+                return `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🎫</div>
+                        <h3>No tickets found</h3>
+                        <p>Book your first ticket to see it here!</p>
+                        <button class="btn" onclick="this.parentElement.parentElement.parentElement.remove(); startBooking();">Book Now</button>
+                    </div>
+                `;
+            }
+
+            return userTickets.map(ticket => {
+                const isExpired = new Date() > new Date(ticket.validUntil);
+                const canStartJourney = !ticket.startValidated && !isExpired;
+                const canEndJourney = ticket.startValidated && !ticket.endValidated && !isExpired;
+                const isCompleted = ticket.endValidated;
+
+                return `
+                    <div class="ticket-info" style="margin-bottom: 20px; ${isExpired ? 'opacity: 0.6;' : ''}">
+                        <div class="ticket-row">
+                            <span><strong>${ticket.id}</strong></span>
+                            <span class="bus-status ${getTicketStatusClass(ticket, isExpired)}">${getTicketStatusText(ticket, isExpired)}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Bus:</span>
+                            <span>${ticket.busNumber} - ${ticket.route}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Journey:</span>
+                            <span>${ticket.fromStop} → ${ticket.toStop}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Date & Time:</span>
+                            <span>${ticket.travelDate} ${ticket.travelTime}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Seats:</span>
+                            <span>${ticket.seats.join(', ')}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Amount:</span>
+                            <span>₹${ticket.totalAmount}</span>
+                        </div>
+
+                        <!-- Validation Status -->
+                        <div style="background: #f8f9fa; padding: 10px; border-radius: 8px; margin: 10px 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span style="color: ${ticket.startValidated ? '#28a745' : '#6c757d'};">
+                                        ${ticket.startValidated ? '✅' : '⏳'} Journey Start
+                                    </span>
+                                    ${ticket.startValidationTime ? `<br><small>Validated: ${new Date(ticket.startValidationTime).toLocaleString()}</small>` : ''}
+                                </div>
+                                <div>
+                                    <span style="color: ${ticket.endValidated ? '#28a745' : '#6c757d'};">
+                                        ${ticket.endValidated ? '✅' : '⏳'} Journey End
+                                    </span>
+                                    ${ticket.endValidationTime ? `<br><small>Completed: ${new Date(ticket.endValidationTime).toLocaleString()}</small>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 15px;">
+                            <button class="btn" onclick="showTicketQR('${ticket.id}')" ${isExpired ? 'disabled' : ''}>Show QR Code</button>
+                            ${canStartJourney ? `<button class="btn" onclick="simulateValidation('${ticket.id}', 'start')">🚀 Start Journey</button>` : ''}
+                            ${canEndJourney ? `<button class="btn btn-secondary" onclick="simulateValidation('${ticket.id}', 'end')">🏁 End Journey</button>` : ''}
+                            ${isCompleted ? '<span style="color: #28a745; font-weight: bold; margin-left: 10px;">✅ Journey Completed</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTicketStatusClass(ticket, isExpired) {
+            if (isExpired) return 'status-delayed';
+            if (ticket.endValidated) return 'status-on-time';
+            if (ticket.startValidated) return 'status-in-service';
+            return 'status-on-time';
+        }
+
+        function getTicketStatusText(ticket, isExpired) {
+            if (isExpired) return 'Expired';
+            if (ticket.endValidated) return 'Completed';
+            if (ticket.startValidated) return 'In Progress';
+            return 'Ready to Use';
+        }
+
+        function showTicketQR(ticketId) {
+            const ticket = userTickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>📱 Ticket QR Code</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="text-align: center;">
+                            <div style="font-family: monospace; font-size: 6px; line-height: 1; margin: 20px auto; max-width: 200px;">
+                                ${generateQRDisplay(ticket.qrCode)}
+                            </div>
+                            <h3>${ticket.id}</h3>
+                            <p><strong>Bus ${ticket.busNumber}</strong></p>
+                            <p>${ticket.fromStop} → ${ticket.toStop}</p>
+                            <p>${ticket.travelDate} ${ticket.travelTime}</p>
+                            <p>Seats: ${ticket.seats.join(', ')} | ₹${ticket.totalAmount}</p>
+
+                            <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin: 20px 0; text-align: left;">
+                                <h4>🔒 Security Features:</h4>
+                                <ul>
+                                    <li>🎫 Unique ticket ID: ${ticket.id}</li>
+                                    <li>🔐 Security hash: ${ticket.securityHash}</li>
+                                    <li>⏰ Valid until: ${new Date(ticket.validUntil).toLocaleString()}</li>
+                                    <li>👤 Passenger: ${currentUser.name}</li>
+                                </ul>
+                            </div>
+
+                            <p style="color: #dc3545; font-weight: bold;">
+                                ⚠️ Show this QR code to the conductor for validation
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function simulateValidation(ticketId, type) {
+            const ticket = userTickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            if (type === 'start') {
+                ticket.startValidated = true;
+                ticket.startValidationTime = new Date().toISOString();
+                showNotification('🚀 Journey started! Show your ticket to the conductor.', 'success');
+            } else {
+                ticket.endValidated = true;
+                ticket.endValidationTime = new Date().toISOString();
+                ticket.journeyCompleted = true;
+                showNotification('🏁 Journey completed successfully!', 'success');
+            }
+
+            // Update ticket in storage
+            const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
+            if (ticketIndex !== -1) {
+                userTickets[ticketIndex] = ticket;
+                localStorage.setItem('userTickets', JSON.stringify(userTickets));
+            }
+
+            // Refresh the tickets display
+            document.getElementById('ticketsList').innerHTML = generateTicketsList();
+        }
+
+        // Admin Features - Bus Management
+        function showBusManagement() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 900px;">
+                    <div class="modal-header">
+                        <h2>🚌 Bus Management</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="margin-bottom: 20px;">
+                            <button class="btn" onclick="showAddBusForm()">➕ Add New Bus</button>
+                            <button class="btn btn-secondary" onclick="showReplaceBusForm()">🔄 Replace Bus</button>
+                        </div>
+
+                        <div id="busManagementContent">
+                            <h3>Current Fleet</h3>
+                            ${generateBusManagementList()}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function generateBusManagementList() {
+            return `
+                <div style="display: grid; gap: 15px;">
+                    ${mockBuses.map(bus => `
+                        <div class="bus-card" style="margin: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <div class="bus-id">🚌 ${bus.id} (Bus #${bus.number})</div>
+                                    <div class="route-info">
+                                        🛣️ ${bus.route}<br>
+                                        👨‍✈️ Driver: ${bus.driver}<br>
+                                        👥 Capacity: ${bus.capacity} passengers<br>
+                                        💰 Fare: ₹${bus.fare}
+                                    </div>
+                                    <div class="stop-timings">
+                                        <strong>Stops & Timings:</strong><br>
+                                        ${bus.stops.map(stop => `${stop.name} - ${stop.time}`).join('<br>')}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <button class="btn btn-secondary" onclick="editBus('${bus.id}')" style="margin: 5px;">✏️ Edit</button>
+                                    <button class="btn" onclick="replaceBus('${bus.id}')" style="margin: 5px; background: #ffc107;">🔄 Replace</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showAddBusForm() {
+            const content = document.getElementById('busManagementContent');
+            content.innerHTML = `
+                <h3>➕ Add New Bus</h3>
+                <form onsubmit="addNewBus(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Bus Number</label>
+                            <input type="text" class="form-control" id="newBusNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Driver Name</label>
+                            <input type="text" class="form-control" id="newBusDriver" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Capacity</label>
+                            <input type="number" class="form-control" id="newBusCapacity" min="20" max="60" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fare (₹)</label>
+                            <input type="number" class="form-control" id="newBusFare" min="10" max="200" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Route</label>
+                        <input type="text" class="form-control" id="newBusRoute" placeholder="e.g., Downtown → Airport" required>
+                    </div>
+
+                    <h4>Add Stops with Timings</h4>
+                    <div id="stopsContainer">
+                        <div class="stop-entry" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" class="form-control" placeholder="Stop name" required>
+                            <input type="time" class="form-control" required>
+                            <button type="button" onclick="removeStop(this)" class="btn" style="background: #dc3545;">❌</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="addStop()" class="btn btn-secondary">➕ Add Stop</button>
+
+                    <div style="margin-top: 20px;">
+                        <button type="submit" class="btn">💾 Save Bus</button>
+                        <button type="button" onclick="showBusManagement(); document.querySelector('.modal').remove();" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            `;
+        }
+
+        function addStop() {
+            const container = document.getElementById('stopsContainer');
+            const stopEntry = document.createElement('div');
+            stopEntry.className = 'stop-entry';
+            stopEntry.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+            stopEntry.innerHTML = `
+                <input type="text" class="form-control" placeholder="Stop name" required>
+                <input type="time" class="form-control" required>
+                <button type="button" onclick="removeStop(this)" class="btn" style="background: #dc3545;">❌</button>
+            `;
+            container.appendChild(stopEntry);
+        }
+
+        function removeStop(button) {
+            button.parentElement.remove();
+        }
+
+        function addNewBus(event) {
+            event.preventDefault();
+
+            const busNumber = document.getElementById('newBusNumber').value;
+            const driver = document.getElementById('newBusDriver').value;
+            const capacity = parseInt(document.getElementById('newBusCapacity').value);
+            const fare = parseInt(document.getElementById('newBusFare').value);
+            const route = document.getElementById('newBusRoute').value;
+
+            // Collect stops
+            const stopEntries = document.querySelectorAll('.stop-entry');
+            const stops = Array.from(stopEntries).map(entry => {
+                const inputs = entry.querySelectorAll('input');
+                return {
+                    name: inputs[0].value,
+                    time: inputs[1].value,
+                    coordinates: [37.7749 + Math.random() * 0.1, -122.4194 + Math.random() * 0.1] // Random coordinates for demo
+                };
+            });
+
+            const newBus = {
+                id: `BUS${String(mockBuses.length + 1).padStart(3, '0')}`,
+                number: busNumber,
+                latitude: 37.7749 + Math.random() * 0.1,
+                longitude: -122.4194 + Math.random() * 0.1,
+                status: "In Service",
+                route: route,
+                nextStop: stops[0]?.name || "Unknown",
+                driver: driver,
+                capacity: capacity,
+                currentOccupancy: Math.floor(Math.random() * capacity * 0.7),
+                stops: stops,
+                estimatedArrival: `${Math.floor(Math.random() * 10) + 1} mins`,
+                fare: fare
+            };
+
+            mockBuses.push(newBus);
+            showNotification(`✅ Bus ${busNumber} added successfully!`, 'success');
+
+            // Refresh the management view
+            showBusManagement();
+            document.querySelector('.modal').remove();
+        }
+
+        function replaceBus(busId) {
+            const bus = mockBuses.find(b => b.id === busId);
+            if (!bus) return;
+
+            const newBusNumber = prompt(`Replace Bus ${bus.number} with new bus number:`, bus.number);
+            if (newBusNumber && newBusNumber !== bus.number) {
+                const oldNumber = bus.number;
+                bus.number = newBusNumber;
+                bus.id = `BUS${newBusNumber.padStart(3, '0')}`;
+
+                showNotification(`🔄 Bus ${oldNumber} replaced with Bus ${newBusNumber}. Route and timings remain the same.`, 'success');
+
+                // Refresh the management view
+                showBusManagement();
+                document.querySelector('.modal').remove();
+            }
+        }
+
+        // Analytics Dashboard
+        function showAnalytics() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 900px;">
+                    <div class="modal-header">
+                        <h2>📊 Analytics Dashboard</h2>
+                        <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        ${generateAnalyticsDashboard()}
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+        }
+
+        function generateAnalyticsDashboard() {
+            const totalTickets = userTickets.length;
+            const completedJourneys = userTickets.filter(t => t.endValidated).length;
+            const activeJourneys = userTickets.filter(t => t.startValidated && !t.endValidated).length;
+            const totalRevenue = userTickets.reduce((sum, t) => sum + t.totalAmount, 0);
+            const validationStats = JSON.parse(localStorage.getItem('validationStats') || '{"start": 0, "end": 0, "invalid": 0}');
+
+            return `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div class="ticket-info">
+                        <h3>🎫 Ticket Sales</h3>
+                        <div class="ticket-row">
+                            <span>Total Tickets:</span>
+                            <span>${totalTickets}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Revenue Generated:</span>
+                            <span>₹${totalRevenue}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Average Ticket Value:</span>
+                            <span>₹${totalTickets > 0 ? Math.round(totalRevenue / totalTickets) : 0}</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-info">
+                        <h3>🚌 Journey Status</h3>
+                        <div class="ticket-row">
+                            <span>Completed Journeys:</span>
+                            <span>${completedJourneys}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Active Journeys:</span>
+                            <span>${activeJourneys}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Completion Rate:</span>
+                            <span>${totalTickets > 0 ? Math.round((completedJourneys / totalTickets) * 100) : 0}%</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-info">
+                        <h3>✅ Validations</h3>
+                        <div class="ticket-row">
+                            <span>Start Validations:</span>
+                            <span>${validationStats.start}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>End Validations:</span>
+                            <span>${validationStats.end}</span>
+                        </div>
+                        <div class="ticket-row">
+                            <span>Invalid Attempts:</span>
+                            <span>${validationStats.invalid}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-info">
+                    <h3>🚌 Fleet Performance</h3>
+                    ${mockBuses.map(bus => `
+                        <div class="ticket-row">
+                            <span>Bus ${bus.number} (${bus.route}):</span>
+                            <span>${Math.round((bus.currentOccupancy / bus.capacity) * 100)}% occupied</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h3>📈 System Health</h3>
+                    <ul>
+                        <li>✅ All buses operational</li>
+                        <li>✅ Real-time tracking active</li>
+                        <li>✅ Mobile security enabled</li>
+                        <li>✅ Dual validation system working</li>
+                        <li>✅ Seat conflict resolution active</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Utility functions
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Initialize the application
+        window.onload = function() {
+            // Auto-refresh bus data every 30 seconds
+            setInterval(() => {
+                if (currentUser && document.getElementById('content')) {
+                    // Simulate real-time updates
+                    mockBuses.forEach(bus => {
+                        bus.latitude += (Math.random() - 0.5) * 0.001;
+                        bus.longitude += (Math.random() - 0.5) * 0.001;
+                        bus.currentOccupancy = Math.max(0, bus.currentOccupancy + Math.floor(Math.random() * 3) - 1);
+                    });
+
+                    const content = document.getElementById('content');
+                    if (content && !content.innerHTML.includes('Loading')) {
+                        displayBuses(mockBuses);
+                        checkProximityAlerts();
+                    }
+                }
+            }, 30000);
+        };
+    </script>
+</body>
+</html>

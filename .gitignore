@@ -1,0 +1,24 @@
+﻿# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Java / Spring Boot
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE / Editors
+.vscode/
+.idea/
+*.iml
+
+# Build / Tools
+apache-maven-*/
+maven.zip
+
+# OS Files
+.DS_Store
+Thumbs.db

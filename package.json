@@ -1,0 +1,16 @@
+{
+  "name": "gov-bus-tracking",
+  "version": "1.0.0",
+  "description": "The Gov Bus Tracking project is a full-stack application designed to provide real-time tracking of buses. It consists of a backend built with Java and Spring Boot, and a frontend developed using React. The application allows users to view bus locations, routes, and seat availability.",
+  "main": "simple-backend.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
