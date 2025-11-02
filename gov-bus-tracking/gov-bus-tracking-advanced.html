@@ -1369,56 +1369,56 @@
         function showTicketDetails(ticket) {
             const modal = document.createElement('div');
             modal.className = 'modal';
-            modal.style.display = 'block';
+            modal.style.cssText = 'display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 10000; padding: 20px; overflow-y: auto;';
             modal.innerHTML = `
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h2>🎫 Ticket Generated Successfully!</h2>
+                <div class="modal-content" style="max-width: 450px; width: 100%; max-height: 90vh; overflow-y: auto; margin: auto;">
+                    <div class="modal-header" style="padding: 16px;">
+                        <h2 style="font-size: 1.3rem; margin: 0;">🎫 Ticket Generated Successfully!</h2>
                         <span class="close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
                     </div>
-                    <div class="modal-body">
-                        <div class="qr-code" style="text-align: center; padding: 20px;">
-                            <div id="enhancedQR" style="font-family: monospace; font-size: 6px; line-height: 1; margin: 20px auto; max-width: 200px;">
+                    <div class="modal-body" style="padding: 16px;">
+                        <div class="qr-code" style="text-align: center; padding: 12px;">
+                            <div id="enhancedQR" style="font-family: monospace; font-size: 5px; line-height: 1; margin: 12px auto; max-width: 160px;">
                                 ${generateQRDisplay(ticket.qrCode)}
                             </div>
-                            <p><strong>Ticket ID:</strong> ${ticket.id}</p>
-                            <p style="color: #dc3545; font-weight: bold;">⚠️ Show this QR code for validation</p>
+                            <p style="font-size: 0.85rem; margin: 8px 0;"><strong>Ticket ID:</strong> ${ticket.id}</p>
+                            <p style="color: #dc3545; font-weight: bold; font-size: 0.85rem; margin: 8px 0;">⚠️ Show this QR code for validation</p>
                         </div>
 
-                        <div class="ticket-info">
-                            <div class="ticket-row">
+                        <div class="ticket-info" style="font-size: 0.9rem;">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Bus Number:</span>
                                 <span>${ticket.busNumber}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Route:</span>
                                 <span>${ticket.fromStop} → ${ticket.toStop}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Date & Time:</span>
-                                <span>${ticket.travelDate} ${ticket.travelTime}</span>
+                                <span style="font-size: 0.85rem;">${ticket.travelDate} ${ticket.travelTime}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Seats:</span>
                                 <span>${ticket.seats.join(', ')}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Amount Paid:</span>
                                 <span>₹${ticket.totalAmount}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Valid Until:</span>
-                                <span>${new Date(ticket.validUntil).toLocaleString()}</span>
+                                <span style="font-size: 0.8rem;">${new Date(ticket.validUntil).toLocaleString()}</span>
                             </div>
-                            <div class="ticket-row">
+                            <div class="ticket-row" style="padding: 6px 0;">
                                 <span>Security Hash:</span>
-                                <span style="font-family: monospace;">${ticket.securityHash}</span>
+                                <span style="font-family: monospace; font-size: 0.75rem; word-break: break-all;">${ticket.securityHash}</span>
                             </div>
                         </div>
 
-                        <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin: 20px 0;">
-                            <h4>📱 Mobile Security Features:</h4>
-                            <ul style="margin: 10px 0; padding-left: 20px;">
+                        <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 0.85rem;">
+                            <h4 style="font-size: 0.95rem; margin-bottom: 8px;">📱 Mobile Security Features:</h4>
+                            <ul style="margin: 8px 0; padding-left: 20px; line-height: 1.5;">
                                 <li>🔒 Encrypted QR code with journey details</li>
                                 <li>🕒 Time-based ticket validity</li>
                                 <li>🔐 Security hash for verification</li>
@@ -1427,9 +1427,9 @@
                             </ul>
                         </div>
 
-                        <div style="text-align: center;">
-                            <button class="btn" onclick="downloadTicketToPhone('${ticket.id}')">📱 Save to Phone</button>
-                            <button class="btn btn-secondary" onclick="this.parentElement.parentElement.parentElement.remove()">Close</button>
+                        <div style="text-align: center; display: flex; gap: 8px;">
+                            <button class="btn" onclick="downloadTicketToPhone('${ticket.id}')" style="flex: 1; padding: 10px; font-size: 0.9rem;">📱 Save to Phone</button>
+                            <button class="btn btn-secondary" onclick="this.parentElement.parentElement.parentElement.remove()" style="padding: 10px; font-size: 0.9rem;">Close</button>
                         </div>
                     </div>
                 </div>
