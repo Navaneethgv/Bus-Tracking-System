@@ -1708,6 +1708,14 @@
                 const canStartJourney = !ticket.startValidated && !isExpired;
                 const canEndJourney = ticket.startValidated && !ticket.endValidated && !isExpired;
                 const isCompleted = ticket.endValidated;
+                const bookingDate = ticket.bookingTime ? new Date(ticket.bookingTime) : null;
+                const formattedBookingTime = bookingDate ? bookingDate.toLocaleString('en-IN', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric', 
+                    hour: '2-digit', 
+                    minute: '2-digit'
+                }) : 'N/A';
 
                 return `
                     <div class="ticket-info" style="margin-bottom: 20px; ${isExpired ? 'opacity: 0.6;' : ''}">
@@ -1719,12 +1727,16 @@
                             <span>Bus:</span>
                             <span>${ticket.busNumber} - ${ticket.route}</span>
                         </div>
+                        ${bookingDate ? `<div class="ticket-row">
+                            <span>Booked At:</span>
+                            <span style="color: #6c757d; font-size: 0.9rem;"><i class="fas fa-clock"></i> ${formattedBookingTime}</span>
+                        </div>` : ''}
                         <div class="ticket-row">
                             <span>Journey:</span>
                             <span>${ticket.fromStop} → ${ticket.toStop}</span>
                         </div>
                         <div class="ticket-row">
-                            <span>Date & Time:</span>
+                            <span>Travel Date & Time:</span>
                             <span>${ticket.travelDate} ${ticket.travelTime}</span>
                         </div>
                         <div class="ticket-row">

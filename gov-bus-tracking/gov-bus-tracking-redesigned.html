@@ -2041,13 +2041,24 @@
                         const canStartJourney = !ticket.startValidated && !isExpired;
                         const canEndJourney = ticket.startValidated && !ticket.endValidated && !isExpired;
                         const isCompleted = ticket.endValidated;
+                        const bookingDate = ticket.bookingTime ? new Date(ticket.bookingTime) : null;
+                        const formattedBookingTime = bookingDate ? bookingDate.toLocaleString('en-IN', { 
+                            year: 'numeric', 
+                            month: 'short', 
+                            day: 'numeric', 
+                            hour: '2-digit', 
+                            minute: '2-digit'
+                        }) : 'N/A';
 
                         return `
                             <div class="card" style="margin: 0; ${isExpired ? 'opacity: 0.7;' : ''}">
                                 <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
                                     <div>
                                         <h3 style="color: var(--primary-color); margin-bottom: 8px;">${ticket.id}</h3>
-                                        <div style="color: var(--text-secondary);">Bus ${ticket.busNumber}</div>
+                                        <div style="color: var(--text-secondary); font-size: 0.9rem;">Bus ${ticket.busNumber}</div>
+                                        ${bookingDate ? `<div style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 4px;">
+                                            <i class="fas fa-clock"></i> Booked: ${formattedBookingTime}
+                                        </div>` : ''}
                                     </div>
                                     <span style="
                                         padding: 6px 12px;
@@ -2065,7 +2076,7 @@
 
                                 <div style="margin-bottom: 16px;">
                                     <div style="margin-bottom: 8px;"><strong>Route:</strong> ${ticket.fromStop} → ${ticket.toStop}</div>
-                                    <div style="margin-bottom: 8px;"><strong>Date & Time:</strong> ${ticket.travelDate} ${ticket.travelTime}</div>
+                                    <div style="margin-bottom: 8px;"><strong>Travel Date & Time:</strong> ${ticket.travelDate} ${ticket.travelTime}</div>
                                     <div style="margin-bottom: 8px;"><strong>Seats:</strong> ${ticket.seats.join(', ')}</div>
                                     <div><strong>Amount:</strong> ₹${ticket.totalAmount}</div>
                                 </div>
@@ -2452,16 +2463,25 @@
             const ticket = this.userTickets.find(t => t.id === ticketId);
             if (!ticket) return;
 
+            const bookingDate = ticket.bookingTime ? new Date(ticket.bookingTime) : null;
+            const formattedBookingTime = bookingDate ? bookingDate.toLocaleString('en-IN', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit'
+            }) : 'N/A';
+
             const modal = document.createElement('div');
             modal.style.cssText = `
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
                 background: rgba(0, 0, 0, 0.5); display: flex; align-items: center;
-                justify-content: center; z-index: 10000;
+                justify-content: center; z-index: 10000; padding: 20px; overflow-y: auto;
             `;
 
             modal.innerHTML = `
-                <div class="card" style="max-width: 400px; width: 90%; margin: 0; text-align: center;">
-                    <button onclick="this.parentElement.parentElement.remove()" style="float: right; background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+                <div class="card" style="max-width: 420px; width: 100%; margin: 0; text-align: center;">
+                    <button onclick="this.parentElement.parentElement.remove()" style="float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">×</button>
                     <h3 style="margin-bottom: 20px; color: var(--primary-color);">🎫 Ticket QR Code</h3>
                     <div style="width: 200px; height: 200px; background: #f8f9fa; border: 2px dashed #dee2e6; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-family: monospace; font-size: 6px; line-height: 1;">
                         ██████████████████████████████<br>
@@ -2471,11 +2491,18 @@
                         ██▄▄▄▄▄▄▄█▄▀ ▀▄█ █▄█▄▄▄▄▄▄▄██<br>
                         ██████████████████████████████
                     </div>
-                    <div style="background: var(--light-color); padding: 16px; border-radius: 8px; text-align: left;">
-                        <div><strong>Ticket ID:</strong> ${ticket.id}</div>
-                        <div><strong>Route:</strong> ${ticket.fromStop} → ${ticket.toStop}</div>
-                        <div><strong>Date:</strong> ${ticket.travelDate} ${ticket.travelTime}</div>
-                        <div><strong>Seats:</strong> ${ticket.seats.join(', ')}</div>
+                    <div style="background: var(--light-color); padding: 16px; border-radius: 8px; text-align: left; font-size: 0.9rem;">
+                        <div style="margin-bottom: 8px;"><strong>Ticket ID:</strong> ${ticket.id}</div>
+                        <div style="margin-bottom: 8px;"><strong>Route:</strong> ${ticket.fromStop} → ${ticket.toStop}</div>
+                        <div style="margin-bottom: 8px;"><strong>Travel Date:</strong> ${ticket.travelDate} ${ticket.travelTime}</div>
+                        <div style="margin-bottom: 8px;"><strong>Seats:</strong> ${ticket.seats.join(', ')}</div>
+                        <div style="margin-bottom: 8px;"><strong>Amount:</strong> ₹${ticket.totalAmount}</div>
+                        ${bookingDate ? `<div style="margin-bottom: 8px; padding-top: 8px; border-top: 1px solid #dee2e6; color: var(--text-secondary); font-size: 0.85rem;">
+                            <i class="fas fa-clock"></i> Booked: ${formattedBookingTime}
+                        </div>` : ''}
+                    </div>
+                    <div style="background: #e0f2fe; padding: 12px; border-radius: 8px; margin-top: 16px; font-size: 0.85rem; color: #075985;">
+                        <i class="fas fa-info-circle"></i> Show this QR code to the conductor when boarding
                     </div>
                 </div>
             `;
