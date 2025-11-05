@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📍 GPS Tracker - Tamil Nadu Bus</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            color: #333;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .status-indicator.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-indicator .pulse-dot {
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            animation: pulseDot 1.5s ease-in-out infinite;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .info-item .value.large {
+            font-size: 1.3rem;
+            color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn i {
+            font-size: 1.3rem;
+        }
+
+        .config-section {
+            margin-top: 20px;
+        }
+
+        .config-section h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 15px rgba(255, 255, 255, 0);
+            }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .btn {
+                padding: 18px;
+                font-size: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-map-marker-alt"></i> GPS Tracker</h1>
+            <p>Tamil Nadu Bus Tracking System</p>
+        </div>
+
+        <div class="alert alert-warning" id="alertBox">
+            <i class="fas fa-exclamation-triangle"></i> <span id="alertMessage"></span>
+        </div>
+
+        <div class="card">
+            <div class="status-indicator" id="statusIndicator">
+                <div class="pulse-dot"></div>
+                <span id="statusText">Ready to Track</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="number" id="updateCount">0</div>
+                    <div class="label">Updates Sent</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="accuracy">--</div>
+                    <div class="label">Accuracy (m)</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label><i class="fas fa-compass"></i> Latitude</label>
+                    <div class="value large" id="latitude">--</div>
+                </div>
+                <div class="info-item">
+                    <label><i class="fas fa-compass"></i> Longitude</label>
+                    <div class="value large" id="longitude">--</div>
+                </div>
+                <div class="info-item">
+                    <label><i class="fas fa-clock"></i> Last Update</label>
+                    <div class="value" id="lastUpdate">Never</div>
+                </div>
+                <div class="info-item">
+                    <label><i class="fas fa-server"></i> API Endpoint</label>
+                    <div class="value" id="apiEndpoint" style="font-size: 0.85rem; word-break: break-all;">Not configured</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="startBtn" onclick="startTracking()">
+                <i class="fas fa-play"></i>
+                <span>Start Tracking</span>
+            </button>
+
+            <button class="btn btn-danger" id="stopBtn" onclick="stopTracking()" style="display: none;">
+                <i class="fas fa-stop"></i>
+                <span>Stop Tracking</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="config-section">
+                <h3><i class="fas fa-cog"></i> Configuration</h3>
+                <div class="form-group">
+                    <label for="serverIp">Server IP Address</label>
+                    <input type="text" id="serverIp" placeholder="10.165.49.245" value="10.165.49.245">
+                </div>
+                <div class="form-group">
+                    <label for="serverPort">Server Port</label>
+                    <input type="text" id="serverPort" placeholder="8081" value="8081">
+                </div>
+                <div class="form-group">
+                    <label for="updateInterval">Update Interval (seconds)</label>
+                    <input type="number" id="updateInterval" min="1" max="60" value="3">
+                </div>
+                <button class="btn btn-primary" onclick="updateConfig()" style="margin-top: 10px;">
+                    <i class="fas fa-save"></i>
+                    <span>Save Configuration</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><i class="fas fa-shield-alt"></i> Secure GPS Tracking</p>
+        <p style="margin-top: 5px; font-size: 0.75rem;">© 2025 Tamil Nadu Bus Tracking System</p>
+    </div>
+
+    <script>
+        let tracking = false;
+        let watchId = null;
+        let updateInterval = null;
+        let updateCount = 0;
+        let currentPosition = null;
+        let apiUrl = '';
+
+        // Load saved configuration
+        window.addEventListener('load', () => {
+            const savedIp = localStorage.getItem('serverIp') || 'localhost';
+            const savedPort = localStorage.getItem('serverPort') || '8081';
+            const savedInterval = localStorage.getItem('updateInterval') || '3';
+
+            document.getElementById('serverIp').value = savedIp;
+            document.getElementById('serverPort').value = savedPort;
+            document.getElementById('updateInterval').value = savedInterval;
+
+            updateConfig();
+        });
+
+        function updateConfig() {
+            const serverIp = document.getElementById('serverIp').value || 'localhost';
+            const serverPort = document.getElementById('serverPort').value || '8081';
+            const interval = document.getElementById('updateInterval').value || '3';
+
+            // Save to localStorage
+            localStorage.setItem('serverIp', serverIp);
+            localStorage.setItem('serverPort', serverPort);
+            localStorage.setItem('updateInterval', interval);
+
+            // Update API URL
+            apiUrl = `http://${serverIp}:${serverPort}/api/update-location`;
+
+            document.getElementById('apiEndpoint').textContent = apiUrl;
+
+            showAlert('Configuration saved successfully!', 'success');
+        }
+
+        function startTracking() {
+            if (!apiUrl) {
+                showAlert('Please configure server IP and port first!', 'error');
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                showAlert('Geolocation is not supported by your browser!', 'error');
+                return;
+            }
+
+            tracking = true;
+            updateCount = 0;
+            document.getElementById('updateCount').textContent = '0';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'flex';
+            document.getElementById('statusIndicator').classList.add('active');
+            document.getElementById('statusText').textContent = 'Tracking Active';
+
+            // Request high accuracy position
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            };
+
+            // Start watching position
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    currentPosition = position;
+                    updateDisplay(position);
+                },
+                (error) => {
+                    handleLocationError(error);
+                },
+                options
+            );
+
+            // Set up periodic updates
+            const interval = parseInt(document.getElementById('updateInterval').value) * 1000;
+            updateInterval = setInterval(() => {
+                if (currentPosition) {
+                    sendLocationUpdate(currentPosition);
+                }
+            }, interval);
+
+            showAlert('GPS tracking started successfully!', 'success');
+        }
+
+        function stopTracking() {
+            tracking = false;
+
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+
+            if (updateInterval !== null) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+
+            document.getElementById('startBtn').style.display = 'flex';
+            document.getElementById('stopBtn').style.display = 'none';
+            document.getElementById('statusIndicator').classList.remove('active');
+            document.getElementById('statusText').textContent = 'Tracking Stopped';
+
+            showAlert('GPS tracking stopped', 'warning');
+        }
+
+        function updateDisplay(position) {
+            document.getElementById('latitude').textContent = position.coords.latitude.toFixed(6);
+            document.getElementById('longitude').textContent = position.coords.longitude.toFixed(6);
+            document.getElementById('accuracy').textContent = Math.round(position.coords.accuracy);
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('en-IN');
+        }
+
+        async function sendLocationUpdate(position) {
+            try {
+                const data = {
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    updateCount++;
+                    document.getElementById('updateCount').textContent = updateCount;
+                    console.log('✅ Location sent:', data);
+                } else {
+                    const error = await response.text();
+                    console.error('❌ Failed to send location:', error);
+                    showAlert('Failed to send location to server', 'error');
+                }
+            } catch (error) {
+                console.error('❌ Network error:', error);
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        }
+
+        function handleLocationError(error) {
+            let message = '';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message = 'Location permission denied. Please enable location access.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = 'Location information unavailable.';
+                    break;
+                case error.TIMEOUT:
+                    message = 'Location request timed out.';
+                    break;
+                default:
+                    message = 'An unknown error occurred.';
+            }
+            showAlert(message, 'error');
+            console.error('Location error:', error);
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertBox.className = 'alert show alert-' + type;
+            alertMessage.textContent = message;
+
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 5000);
+        }
+
+        // Prevent screen from sleeping while tracking
+        let wakeLock = null;
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock is active');
+                }
+            } catch (err) {
+                console.error('Wake Lock error:', err);
+            }
+        }
+
+        // Request wake lock when tracking starts
+        document.getElementById('startBtn').addEventListener('click', requestWakeLock);
+    </script>
+</body>
+</html>

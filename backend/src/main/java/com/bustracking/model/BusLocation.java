@@ -5,6 +5,11 @@ public class BusLocation {
     private double latitude;
     private double longitude;
     private String status;
+    private Long timestamp;
+
+    public BusLocation() {
+        this.timestamp = System.currentTimeMillis();
+    }
 
     // Getters and setters
     public String getId() { return id; }
@@ -15,4 +20,6 @@ public class BusLocation {
     public void setLongitude(double longitude) { this.longitude = longitude; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Long getTimestamp() { return timestamp; }
+    public void setTimestamp(Long timestamp) { this.timestamp = timestamp; }
 }

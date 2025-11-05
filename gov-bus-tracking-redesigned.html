@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Government Bus Tracking System</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
     <style>
         * {
             margin: 0;
@@ -528,6 +536,76 @@
         .items-center { align-items: center; }
         .justify-between { justify-content: space-between; }
         .gap-4 { gap: 1rem; }
+
+        /* Leaflet Map Styles */
+        #map {
+            height: 600px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            padding: 0;
+        }
+
+        .leaflet-popup-content {
+            margin: 0;
+            min-width: 200px;
+        }
+
+        .bus-popup {
+            padding: 12px;
+        }
+
+        .bus-popup h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .bus-popup p {
+            margin: 4px 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .bus-popup .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .bus-marker-icon {
+            background-color: var(--primary-color);
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
 
         /* Enhanced Notifications */
         .notification {
@@ -1125,6 +1203,38 @@
             .btn {
                 border: 2px solid currentColor;
             }
+        }
+
+        /* Live GPS Marker Animation */
+        @keyframes gpsRipple {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        .custom-gps-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .bus-popup h4 {
+            margin: 0 0 12px 0;
+            font-size: 1.1rem;
+        }
+
+        .bus-popup p {
+            margin: 6px 0;
+            font-size: 0.9rem;
+        }
+
+        .bus-popup-wrapper .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
     </style>
 </head>
@@ -2182,7 +2292,18 @@
         BusTrackingApp.prototype.trackBus = function(busId) {
             const bus = this.mockBuses.find(b => b.id === busId);
             if (bus) {
-                this.showNotification(`Tracking Bus ${bus.number}. Next stop: ${bus.nextStop} in ${bus.estimatedArrival}`, 'info', 8000);
+                // Open map modal
+                this.showBusMap();
+                
+                // Wait for map to initialize, then focus on this bus
+                setTimeout(() => {
+                    if (this.map && this.busMarkers[busId]) {
+                        this.map.setView([bus.latitude, bus.longitude], 16);
+                        this.busMarkers[busId].openPopup();
+                    }
+                }, 500);
+                
+                this.showNotification(`Tracking Bus ${bus.number} on map. Next stop: ${bus.nextStop} in ${bus.estimatedArrival}`, 'success', 5000);
             }
         };
 
@@ -3930,12 +4051,8 @@
 
         // Add missing methods
         BusTrackingApp.prototype.showBusMap = function() {
-            this.createMapModal();
-        };
-
-        // Interactive Map Modal Implementation
-        BusTrackingApp.prototype.createMapModal = function() {
             const modal = document.createElement('div');
+            modal.id = 'mapModal';
             modal.style.cssText = `
                 position: fixed;
                 top: 0;
@@ -3947,113 +4064,406 @@
                 align-items: center;
                 justify-content: center;
                 z-index: 10000;
-                backdrop-filter: blur(5px);
+                padding: 20px;
+                overflow-y: auto;
             `;
 
             modal.innerHTML = `
-                <div style="background: white; border-radius: 20px; width: 95%; height: 90%; max-width: 1200px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
-                    <!-- Map Header -->
-                    <div style="padding: 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white;">
-                        <div>
-                            <h2 style="margin: 0; color: white;"><i class="fas fa-map"></i> Live Bus Map</h2>
-                            <p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 0.9rem;">Real-time bus locations and routes with Google Places integration</p>
-                        </div>
-                        <button onclick="app.closeMapModal(this)" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 12px; border-radius: 50%; cursor: pointer; font-size: 18px; width: 44px; height: 44px;">
-                            <i class="fas fa-times"></i>
+                <div style="background: white; border-radius: 16px; width: 100%; max-width: 1200px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;">
+                    <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <h2 style="color: var(--primary-color); margin: 0;">
+                            <i class="fas fa-map-marked-alt"></i> Live Bus Tracking Map
+                        </h2>
+                        <button onclick="app.closeMapModal()" style="background: none; border: none; font-size: 28px; cursor: pointer; color: var(--text-secondary); line-height: 1;">
+                            ×
                         </button>
                     </div>
-
-                    <!-- Map Controls -->
-                    <div style="padding: 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
-                        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                            <button class="btn btn-primary" onclick="app.refreshMapData()" style="padding: 8px 16px;">
-                                <i class="fas fa-sync-alt"></i> Refresh
+                    <div style="padding: 20px; flex: 1; overflow: hidden;">
+                        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="app.refreshMapBuses()">
+                                <i class="fas fa-sync-alt"></i> Refresh Location
                             </button>
-                            <button class="btn btn-secondary" onclick="app.centerMapOnUser()" style="padding: 8px 16px;">
-                                <i class="fas fa-location-arrow"></i> My Location
+                            <button class="btn btn-secondary" onclick="app.centerMap()">
+                                <i class="fas fa-crosshairs"></i> Center Map
                             </button>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <span style="font-size: 0.9rem; color: #64748b;">Filter:</span>
-                                <select id="busStatusFilter" onchange="app.filterMapBuses(this.value)" style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px;">
-                                    <option value="all">All Buses</option>
-                                    <option value="running">Running Only</option>
-                                    <option value="delayed">Delayed Only</option>
-                                    <option value="stopped">Stopped Only</option>
-                                </select>
-                            </div>
-                            <div style="display: flex; gap: 8px; align-items: center;">
-                                <input type="text" id="mapSearchInput" placeholder="Search places..." style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; width: 200px;">
-                                <button class="btn btn-info" onclick="app.searchOnMap()" style="padding: 6px 12px;">
-                                    <i class="fas fa-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Map Container -->
-                    <div style="flex: 1; position: relative; background: #e5e7eb;">
-                        <div id="busMapContainer" style="width: 100%; height: 100%; position: relative; overflow: hidden;">
-                            <!-- Interactive Map Canvas -->
-                            <div id="mapCanvas" style="width: 100%; height: 100%; background: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; position: relative;">
-                                <!-- Bus markers will be added here -->
-                                <div id="busMarkers" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
-
-                                <!-- Route lines will be added here -->
-                                <div id="routeLines" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
-
-                                <!-- Search results markers -->
-                                <div id="searchMarkers" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></div>
-
-                                <!-- Map legend -->
-                                <div style="position: absolute; top: 20px; right: 20px; background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 200px;">
-                                    <h4 style="margin: 0 0 12px 0; color: #1e293b;">Legend</h4>
-                                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div style="width: 12px; height: 12px; background: #22c55e; border-radius: 50%;"></div>
-                                            <span>Running On Time</span>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div style="width: 12px; height: 12px; background: #f59e0b; border-radius: 50%;"></div>
-                                            <span>Delayed</span>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div style="width: 12px; height: 12px; background: #ef4444; border-radius: 50%;"></div>
-                                            <span>Stopped</span>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div style="width: 12px; height: 12px; background: #3b82f6; border-radius: 50%;"></div>
-                                            <span>Your Location</span>
-                                        </div>
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <div style="width: 12px; height: 12px; background: #8b5cf6; border-radius: 50%;"></div>
-                                            <span>Google Places</span>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
+                                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem;">
+                                    <span style="width: 12px; height: 12px; background: #22c55e; border-radius: 50%; display: inline-block;"></span>
+                                    In Service
+                                </span>
+                                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem;">
+                                    <span style="width: 12px; height: 12px; background: #f97316; border-radius: 50%; display: inline-block;"></span>
+                                    Delayed
+                                </span>
+                                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem;">
+                                    <span style="width: 12px; height: 12px; background: #3b82f6; border-radius: 50%; display: inline-block;"></span>
+                                    On Time
+                                </span>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Map Footer -->
-                    <div style="padding: 16px; border-top: 1px solid #e2e8f0; background: #f8fafc;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
-                            <div style="display: flex; gap: 24px; font-size: 0.9rem; color: #64748b;">
-                                <span><strong id="mapBusCount">${this.mockBuses.length}</strong> buses tracked</span>
-                                <span><strong id="mapActiveRoutes">${this.routes.length}</strong> active routes</span>
-                                <span>Last updated: <strong id="mapLastUpdate">${new Date().toLocaleTimeString()}</strong></span>
-                                <span>Google Places: <strong style="color: ${this.googlePlacesConfig && this.googlePlacesConfig.enabled ? '#22c55e' : '#ef4444'}">${this.googlePlacesConfig && this.googlePlacesConfig.enabled ? 'ACTIVE' : 'DISABLED'}</strong></span>
-                            </div>
-                        </div>
+                        <div id="map" style="height: calc(90vh - 200px); min-height: 400px; border-radius: 12px; box-shadow: var(--shadow);"></div>
                     </div>
                 </div>
             `;
 
             document.body.appendChild(modal);
-
-            // Initialize the map
+            
+            // Initialize map after a short delay to ensure DOM is ready
             setTimeout(() => {
                 this.initializeMap();
             }, 100);
+        };
+
+        BusTrackingApp.prototype.initializeMap = function() {
+            // Tamil Nadu region center coordinates
+            const defaultCenter = [11.1271, 78.6569];
+            const defaultZoom = 7; // State-level view
+
+            // Initialize the map
+            if (this.map) {
+                this.map.remove();
+            }
+
+            // Create map with Tamil Nadu center and comprehensive options
+            this.map = L.map('map', {
+                center: defaultCenter,
+                zoom: defaultZoom,
+                zoomControl: true, // Enable default zoom control
+                scrollWheelZoom: true,
+                doubleClickZoom: true,
+                touchZoom: true,
+                boxZoom: true,
+                keyboard: true,
+                dragging: true,
+                zoomAnimation: true,
+                zoomAnimationThreshold: 4,
+                fadeAnimation: true,
+                markerZoomAnimation: true,
+                minZoom: 5, // Can zoom out to see neighboring states
+                maxZoom: 18 // Can zoom in to street level
+            });
+
+            // Add OpenStreetMap tiles with Tamil Nadu optimizations
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Tamil Nadu Region',
+                maxZoom: 18,
+                minZoom: 5,
+                detectRetina: true,
+                updateWhenIdle: false,
+                keepBuffer: 2,
+                subdomains: ['a', 'b', 'c']
+            }).addTo(this.map);
+
+            // Store markers for later updates
+            this.busMarkers = {};
+
+            // Add bus markers
+            this.addBusMarkers();
+
+            // Initialize live GPS tracking marker
+            this.liveGpsMarker = null;
+            this.startLiveGpsTracking();
+
+            // Auto-refresh bus markers every 10 seconds
+            if (this.mapRefreshInterval) {
+                clearInterval(this.mapRefreshInterval);
+            }
+            this.mapRefreshInterval = setInterval(() => {
+                this.refreshMapBuses();
+            }, 10000);
+        };
+
+        // Start polling for live GPS location from mobile device
+        BusTrackingApp.prototype.startLiveGpsTracking = function() {
+            // Configure your backend server IP and port
+            const serverIp = localStorage.getItem('desktopServerIp') || 'localhost';
+            const serverPort = localStorage.getItem('desktopServerPort') || '8081';
+            const apiUrl = `http://${serverIp}:${serverPort}/api/current-location`;
+
+            // Fetch live location every 3 seconds
+            if (this.liveGpsInterval) {
+                clearInterval(this.liveGpsInterval);
+            }
+
+            this.liveGpsInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(apiUrl);
+                    if (response.ok) {
+                        const location = await response.json();
+                        this.updateLiveGpsMarker(location);
+                    }
+                } catch (error) {
+                    console.log('Live GPS tracking: waiting for data...', error.message);
+                }
+            }, 3000);
+
+            console.log('🔴 Live GPS tracking started. API:', apiUrl);
+        };
+
+        // Update or create the live GPS marker on the map
+        BusTrackingApp.prototype.updateLiveGpsMarker = function(location) {
+            if (!this.map || !location) return;
+
+            const lat = location.latitude;
+            const lon = location.longitude;
+            const status = location.status || 'tracking';
+
+            // Create custom icon for live GPS location
+            const gpsIcon = L.divIcon({
+                className: 'custom-gps-marker',
+                html: `<div style="position: relative;">
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                         width: 60px; height: 60px; background: rgba(59, 130, 246, 0.2);
+                         border-radius: 50%; animation: gpsRipple 2s ease-out infinite;"></div>
+                    <div style="background: linear-gradient(135deg, #3b82f6, #2563eb);
+                         border: 4px solid white; border-radius: 50%; width: 40px; height: 40px;
+                         display: flex; align-items: center; justify-content: center;
+                         color: white; font-weight: bold; font-size: 16px;
+                         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
+                         position: relative; z-index: 2;">
+                        <i class="fas fa-mobile-alt" style="font-size: 20px;"></i>
+                    </div>
+                </div>`,
+                iconSize: [60, 60],
+                iconAnchor: [30, 30],
+                popupAnchor: [0, -30]
+            });
+
+            if (this.liveGpsMarker) {
+                // Smoothly update existing marker position
+                const oldLatLng = this.liveGpsMarker.getLatLng();
+                const newLatLng = L.latLng(lat, lon);
+                
+                // Animate marker movement
+                this.animateMarker(this.liveGpsMarker, oldLatLng, newLatLng, 1000);
+            } else {
+                // Create new marker
+                this.liveGpsMarker = L.marker([lat, lon], { 
+                    icon: gpsIcon,
+                    title: 'Current Bus Location (Live GPS)'
+                }).addTo(this.map);
+
+                // Create popup content
+                const popupContent = `
+                    <div class="bus-popup">
+                        <h4 style="color: #3b82f6;"><i class="fas fa-mobile-alt"></i> Current Bus Location</h4>
+                        <p><strong>📱 Source:</strong> Mobile GPS</p>
+                        <p><strong>📍 Latitude:</strong> ${lat.toFixed(6)}</p>
+                        <p><strong>📍 Longitude:</strong> ${lon.toFixed(6)}</p>
+                        <p><strong>⏱️ Status:</strong> <span style="color: ${status === 'tracking' ? '#10b981' : '#f59e0b'};">${status === 'tracking' ? '🟢 Live' : '🟡 Stale'}</span></p>
+                        <p style="font-size: 0.85rem; color: #666; margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> Real-time GPS tracking from mobile device
+                        </p>
+                    </div>
+                `;
+
+                this.liveGpsMarker.bindPopup(popupContent, {
+                    maxWidth: 280,
+                    className: 'bus-popup-wrapper'
+                });
+
+                // Auto-open popup on first location
+                this.liveGpsMarker.openPopup();
+                
+                // Center map on GPS location with appropriate zoom
+                this.map.setView([lat, lon], 13, {
+                    animate: true,
+                    duration: 1
+                });
+            }
+
+            // Update popup content dynamically
+            const popupContent = `
+                <div class="bus-popup">
+                    <h4 style="color: #3b82f6;"><i class="fas fa-mobile-alt"></i> Current Bus Location</h4>
+                    <p><strong>📱 Source:</strong> Mobile GPS</p>
+                    <p><strong>📍 Latitude:</strong> ${lat.toFixed(6)}</p>
+                    <p><strong>📍 Longitude:</strong> ${lon.toFixed(6)}</p>
+                    <p><strong>⏱️ Status:</strong> <span style="color: ${status === 'tracking' ? '#10b981' : '#f59e0b'};">${status === 'tracking' ? '🟢 Live' : '🟡 Stale'}</span></p>
+                    <p><strong>🕐 Updated:</strong> ${new Date().toLocaleTimeString('en-IN')}</p>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 8px;">
+                        <i class="fas fa-info-circle"></i> Real-time GPS tracking from mobile device
+                    </p>
+                </div>
+            `;
+            this.liveGpsMarker.setPopupContent(popupContent);
+        };
+
+        // Animate marker movement smoothly
+        BusTrackingApp.prototype.animateMarker = function(marker, startLatLng, endLatLng, duration) {
+            const startTime = Date.now();
+            const startLat = startLatLng.lat;
+            const startLng = startLatLng.lng;
+            const endLat = endLatLng.lat;
+            const endLng = endLatLng.lng;
+
+            const animate = () => {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Easing function for smooth animation
+                const easeProgress = progress < 0.5 
+                    ? 2 * progress * progress 
+                    : -1 + (4 - 2 * progress) * progress;
+
+                const currentLat = startLat + (endLat - startLat) * easeProgress;
+                const currentLng = startLng + (endLng - startLng) * easeProgress;
+
+                marker.setLatLng([currentLat, currentLng]);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            };
+
+            animate();
+        };
+
+        BusTrackingApp.prototype.addBusMarkers = function() {
+            if (!this.map) return;
+
+            this.mockBuses.forEach(bus => {
+                // Create custom icon based on bus status
+                const iconColor = bus.status === 'In Service' ? '#22c55e' : 
+                                 bus.status === 'Delayed' ? '#f97316' : '#3b82f6';
+                
+                const busIcon = L.divIcon({
+                    className: 'custom-bus-marker',
+                    html: `<div style="background-color: ${iconColor}; border: 3px solid white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+                        <i class="fas fa-bus" style="font-size: 14px;"></i>
+                    </div>`,
+                    iconSize: [32, 32],
+                    iconAnchor: [16, 16],
+                    popupAnchor: [0, -16]
+                });
+
+                // Create marker
+                const marker = L.marker([bus.latitude, bus.longitude], { 
+                    icon: busIcon,
+                    title: `Bus ${bus.number}`
+                }).addTo(this.map);
+
+                // Create popup content
+                const popupContent = `
+                    <div class="bus-popup">
+                        <h4><i class="fas fa-bus"></i> Bus ${bus.number}</h4>
+                        <p><strong>Route:</strong> ${bus.route}</p>
+                        <p><strong>Driver:</strong> ${bus.driver}</p>
+                        <p><strong>Next Stop:</strong> ${bus.nextStop}</p>
+                        <p><strong>ETA:</strong> ${bus.estimatedArrival}</p>
+                        <p><strong>Occupancy:</strong> ${bus.currentOccupancy}/${bus.capacity}</p>
+                        <p><strong>Fare:</strong> ₹${bus.fare}</p>
+                        <span class="status-badge" style="${bus.status === 'In Service' ? 'background: #dcfce7; color: #166534;' : bus.status === 'Delayed' ? 'background: #fef3c7; color: #92400e;' : 'background: #dbeafe; color: #1e40af;'}">${bus.status}</span>
+                        <div style="margin-top: 12px; display: flex; gap: 8px;">
+                            <button class="btn btn-primary" onclick="app.bookSpecificBus('${bus.id}')" style="padding: 6px 12px; font-size: 0.85rem;">
+                                <i class="fas fa-ticket-alt"></i> Book
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                marker.bindPopup(popupContent, {
+                    maxWidth: 250,
+                    className: 'bus-popup-wrapper'
+                });
+
+                // Store marker reference
+                this.busMarkers[bus.id] = marker;
+            });
+
+            // Fit map to show all buses
+            if (this.mockBuses.length > 0) {
+                const group = L.featureGroup(Object.values(this.busMarkers));
+                this.map.fitBounds(group.getBounds().pad(0.1));
+            }
+        };
+
+        BusTrackingApp.prototype.refreshMapBuses = function() {
+            if (!this.map) return;
+
+            // Simulate bus movement
+            this.mockBuses.forEach(bus => {
+                // Simulate GPS coordinates change
+                bus.latitude += (Math.random() - 0.5) * 0.002;
+                bus.longitude += (Math.random() - 0.5) * 0.002;
+                
+                // Update occupancy
+                bus.currentOccupancy = Math.max(0, Math.min(bus.capacity,
+                    bus.currentOccupancy + Math.floor(Math.random() * 6) - 3));
+                
+                // Update ETA
+                bus.estimatedArrival = `${Math.floor(Math.random() * 15) + 1} mins`;
+
+                // Update marker position
+                if (this.busMarkers[bus.id]) {
+                    const newLatLng = [bus.latitude, bus.longitude];
+                    this.busMarkers[bus.id].setLatLng(newLatLng);
+                    
+                    // Update popup content
+                    const iconColor = bus.status === 'In Service' ? '#22c55e' : 
+                                     bus.status === 'Delayed' ? '#f97316' : '#3b82f6';
+                    
+                    const busIcon = L.divIcon({
+                        className: 'custom-bus-marker',
+                        html: `<div style="background-color: ${iconColor}; border: 3px solid white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+                            <i class="fas fa-bus" style="font-size: 14px;"></i>
+                        </div>`,
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 16],
+                        popupAnchor: [0, -16]
+                    });
+                    
+                    this.busMarkers[bus.id].setIcon(busIcon);
+                    
+                    const popupContent = `
+                        <div class="bus-popup">
+                            <h4><i class="fas fa-bus"></i> Bus ${bus.number}</h4>
+                            <p><strong>Route:</strong> ${bus.route}</p>
+                            <p><strong>Driver:</strong> ${bus.driver}</p>
+                            <p><strong>Next Stop:</strong> ${bus.nextStop}</p>
+                            <p><strong>ETA:</strong> ${bus.estimatedArrival}</p>
+                            <p><strong>Occupancy:</strong> ${bus.currentOccupancy}/${bus.capacity}</p>
+                            <p><strong>Fare:</strong> ₹${bus.fare}</p>
+                            <span class="status-badge" style="${bus.status === 'In Service' ? 'background: #dcfce7; color: #166534;' : bus.status === 'Delayed' ? 'background: #fef3c7; color: #92400e;' : 'background: #dbeafe; color: #1e40af;'}">${bus.status}</span>
+                            <div style="margin-top: 12px; display: flex; gap: 8px;">
+                                <button class="btn btn-primary" onclick="app.bookSpecificBus('${bus.id}')" style="padding: 6px 12px; font-size: 0.85rem;">
+                                    <i class="fas fa-ticket-alt"></i> Book
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    this.busMarkers[bus.id].setPopupContent(popupContent);
+                }
+            });
+
+            this.showNotification('Bus locations updated!', 'success', 2000);
+        };
+
+        BusTrackingApp.prototype.centerMap = function() {
+            if (!this.map || !this.busMarkers) return;
+            
+            if (Object.keys(this.busMarkers).length > 0) {
+                const group = L.featureGroup(Object.values(this.busMarkers));
+                this.map.fitBounds(group.getBounds().pad(0.1));
+            } else {
+                // Fallback to Tamil Nadu region center
+                this.map.setView([11.1271, 78.6569], 7);
+            }
+        };
+
+        BusTrackingApp.prototype.closeMapModal = function() {
+            const modal = document.getElementById('mapModal');
+            if (modal) {
+                if (this.mapRefreshInterval) {
+                    clearInterval(this.mapRefreshInterval);
+                }
+                if (this.map) {
+                    this.map.remove();
+                    this.map = null;
+                }
+                modal.remove();
+            }
         };
 
         BusTrackingApp.prototype.showAddBusModal = function() {
